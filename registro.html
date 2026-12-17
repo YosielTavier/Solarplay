@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Artistas</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <h1>🎵 Solarplay</h1>
+  <a href="index.html">Inicio</a>
+  <a href="#" class="activo">Registro</a>
+</nav>
+
+<main>
+  <div class="form-box">
+    <h2>Crear cuenta de artista</h2>
+    <form id="form-registro">
+      <label>Nombre real</label>
+      <input id="nombre-real" required>
+      <label>Nombre de artista</label>
+      <input id="nombre-artista" required>
+      <label>Edad</label>
+      <input id="edad" type="number" required>
+      <label>Correo electrónico</label>
+      <input id="email" type="email" required>
+      <label>Contraseña</label>
+      <input id="pass" type="password" required minlength="6">
+      <button type="submit">Registrarme</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <hr style="margin:20px 0;border-color:#333;">
+    <h2>Iniciar sesión</h2>
+    <form id="form-login">
+      <label>Correo</label>
+      <input id="login-email" type="email" required>
+      <label>Contraseña</label>
+      <input id="login-pass" type="password" required>
+      <button type="submit">Entrar</button>
+      <div class="msg" id="msg-login"></div>
+    </form>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const msg = document.getElementById('msg');
+const msgLogin = document.getElementById('msg-login');
+
+document.getElementById('form-registro').onsubmit = async (e) => {
+  e.preventDefault();
+  msg.className = 'msg';
+  msg.textContent = 'Creando cuenta...';
+
+  const { data, error } = await window.supabaseClient.auth.signUp({
+    email: document.getElementById('email').value,
+    password: document.getElementById('pass').value
+  });
+
+  if (error) { msg.className = 'msg error'; msg.textContent = error.message; return; }
+
+  const { error: errPerfil } = await window.supabaseClient.from('perfiles').insert({
+    id: data.user.id,
+    nombre_real: document.getElementById('nombre-real').value,
+    nombre_artista: document.getElementById('nombre-artista').value,
+    edad: parseInt(document.getElementById('edad').value)
+  });
+
+  if (errPerfil) { msg.className = 'msg error'; msg.textContent = errPerfil.message; return; }
+
+  msg.className = 'msg ok';
+  msg.textContent = '¡Cuenta creada! Ya puedes iniciar sesión.';
+  document.getElementById('form-registro').reset();
+};
+
+document.getElementById('form-login').onsubmit = async (e) => {
+  e.preventDefault();
+  msgLogin.className = 'msg';
+  msgLogin.textContent = 'Ingresando...';
+
+  const { error } = await window.supabaseClient.auth.signInWithPassword({
+    email: document.getElementById('login-email').value,
+    password: document.getElementById('login-pass').value
+  });
+
+  if (error) { msgLogin.className = 'msg error'; msgLogin.textContent = error.message; return; }
+
+  window.location.href = 'panel.html';
+};
+</script>
+</body>
+</html>
