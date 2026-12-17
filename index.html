@@ -3,24 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎵 Solarplay</title>
+<title>🎵 SonoraPlay</title>
+<link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <nav class="navbar">
-  <h1>🎵 Solarplay</h1>
+  <h1>🎵 SonoraPlay</h1>
   <a href="index.html" class="activo">Inicio</a>
+  <a href="#artistas">Artistas</a>
   <a href="#playlists">Playlists</a>
-  <a href="#top">Lo más escuchado</a>
-  <a href="#destacados">Artistas destacados</a>
-  <a href="panel.html">Subir música</a>
+  <a href="#top">Top</a>
+  <a href="panel.html">Subir</a>
   <a href="#" id="nav-login">Login</a>
 </nav>
 
-<!-- 🔝 REPRODUCTOR ARRIBA -->
+<div class="buscador-bar">
+  <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género...">
+</div>
+
 <div class="player-top">
-  <img id="p-img" src="" alt="">
+  <img id="p-img" src="icono.png" alt="">
   <div class="p-info">
     <strong id="p-titulo">Nada reproduciendo</strong>
     <small id="p-artista"></small>
@@ -28,12 +32,14 @@
   <audio id="audio" controls></audio>
 </div>
 
+<!-- 🎠 CARRUSEL AUTOMÁTICO -->
+<section class="carrusel-seccion">
+  <div class="carrusel" id="carrusel"></div>
+</section>
+
 <main>
   <h2 id="titulo-seccion">🎵 Todas las canciones</h2>
   <div id="lista-canciones"></div>
-
-  <h2 id="playlists" style="display:none;">Playlists</h2>
-  <div id="lista-playlists"></div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -44,6 +50,18 @@ const audio = document.getElementById('audio');
 const pImg = document.getElementById('p-img');
 const pTitulo = document.getElementById('p-titulo');
 const pArtista = document.getElementById('p-artista');
+const carrusel = document.getElementById('carrusel');
+const buscador = document.getElementById('buscador');
+
+let usuarioActual = null;
+let todasCanciones = [];
+let likesPorCancion = {};
+
+async function init() {
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  usuarioActual = session?.user || null;
+  await cargarCanciones();
+}
 
 async function cargarCanciones() {
   const { data, error } = await window.supabaseClient
@@ -51,29 +69,118 @@ async function cargarCanciones() {
     .select('*, perfiles(nombre_artista)')
     .order('creado_en', { ascending: false });
   if (error) { console.error(error); return; }
-  renderCanciones(data || []);
+  todasCanciones = data || [];
+
+  const { data: todosLikes } = await window.supabaseClient
+    .from('likes').select('cancion_id, usuario_id');
+  likesPorCancion = {};
+  (todosLikes || []).forEach(l => {
+    if (!likesPorCancion[l.cancion_id]) likesPorCancion[l.cancion_id] = [];
+    likesPorCancion[l.cancion_id].push(l.usuario_id);
+  });
+
+  renderCarrusel();
+  renderCanciones(todasCanciones);
 }
 
+// ========== CARRUSEL ==========
+function renderCarrusel() {
+  if (!todasCanciones.length) {
+    carrusel.innerHTML = '<p style="color:#666;padding:20px;">Aún no hay canciones para mostrar.</p>';
+    return;
+  }
+
+  // 3 más populares (por reproducciones + likes*2)
+  const populares = [...todasCanciones]
+    .sort((a, b) => ((b.reproducciones || 0) + (likesPorCancion[b.id]?.length || 0) * 2)
+                  - ((a.reproducciones || 0) + (likesPorCancion[a.id]?.length || 0) * 2))
+    .slice(0, 3);
+
+  // 3 más nuevas
+  const nuevas = [...todasCanciones]
+    .sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en))
+    .slice(0, 3);
+
+  // Destacadas manualmente por admin
+  const destacadas = todasCanciones.filter(c => c.destacada_carrusel);
+
+  const items = [
+    ...populares.map(c => ({ ...c, etiqueta: '🔥 Popular' })),
+    ...nuevas.map(c => ({ ...c, etiqueta: '🆕 Nueva' })),
+    ...destacadas.map(c => ({ ...c, etiqueta: '⭐ Destacada' }))
+  ];
+
+  // Evitar duplicados
+  const vistos = new Set();
+  const unicos = items.filter(c => {
+    if (vistos.has(c.id)) return false;
+    vistos.add(c.id);
+    return true;
+  });
+
+  carrusel.innerHTML = '';
+  unicos.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'carrusel-item';
+    div.innerHTML = `
+      <div class="carrusel-etiqueta">${c.etiqueta}</div>
+      <img src="${c.portada_url || 'icono.png'}" alt="">
+      <div class="carrusel-info">
+        <strong>${c.titulo}</strong>
+        <small>${c.perfiles?.nombre_artista || 'Artista'}</small>
+      </div>
+      <button class="carrusel-play" data-play-carrusel="${c.id}">▶</button>
+    `;
+    carrusel.appendChild(div);
+  });
+
+  carrusel.querySelectorAll('button[data-play-carrusel]').forEach(btn => {
+    btn.onclick = () => {
+      const c = unicos.find(x => x.id === btn.dataset.playCarrusel);
+      reproducir(c);
+      // Ir a la página del artista
+      if (c?.artista_id) window.location.href = `artista.html?id=${c.artista_id}`;
+    };
+  });
+
+  // Auto-slide cada 4s
+  if (carrusel.children.length > 1) {
+    let index = 0;
+    setInterval(() => {
+      index = (index + 1) % carrusel.children.length;
+      carrusel.children[index].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 4000);
+  }
+}
+
+// ========== LISTA ==========
 function renderCanciones(canciones) {
   lista.innerHTML = '';
   if (!canciones.length) {
-    lista.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;">Aún no hay canciones subidas.</p>';
+    lista.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;">No se encontraron canciones.</p>';
     return;
   }
+
   canciones.forEach(c => {
+    const likes = likesPorCancion[c.id] || [];
+    const numLikes = likes.length;
+    const dioLike = usuarioActual && likes.includes(usuarioActual.id);
+
     const div = document.createElement('div');
     div.className = 'cancion';
     div.innerHTML = `
-      <img class="portada" src="${c.portada_url || ''}" alt="">
+      <img class="portada" src="${c.portada_url || 'icono.png'}" alt="">
       <div class="info">
         <strong>${c.titulo}</strong>
         <div class="artista">${c.perfiles?.nombre_artista || 'Artista'}</div>
+        ${c.compositor ? `<div class="compositor" style="color:#888;font-size:.75rem;">Comp: ${c.compositor}</div>` : ''}
         <div class="meta">
           <span class="genero">${c.genero || 'Otro'}</span>
-          <span class="stats">▶ ${c.reproducciones}</span>
+          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes}</span>
         </div>
       </div>
       <div class="acciones">
+        <button class="like-btn ${dioLike ? 'liked' : ''}" data-like="${c.id}">${dioLike ? '❤' : '🤍'}</button>
         <button data-play="${c.id}">▶</button>
         ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${c.titulo}.mp3">⬇</a>` : ''}
       </div>
@@ -84,25 +191,54 @@ function renderCanciones(canciones) {
   lista.querySelectorAll('button[data-play]').forEach(btn => {
     btn.onclick = () => reproducir(canciones.find(c => c.id === btn.dataset.play));
   });
+
+  lista.querySelectorAll('button[data-like]').forEach(btn => {
+    btn.onclick = () => toggleLike(btn.dataset.like, btn);
+  });
+}
+
+async function toggleLike(cancionId, btn) {
+  if (!usuarioActual) { alert('Inicia sesión para dar like'); return; }
+  const yaLike = btn.classList.contains('liked');
+  if (yaLike) {
+    await window.supabaseClient.from('likes')
+      .delete().eq('cancion_id', cancionId).eq('usuario_id', usuarioActual.id);
+  } else {
+    await window.supabaseClient.from('likes')
+      .insert({ cancion_id: cancionId, usuario_id: usuarioActual.id });
+  }
+  await cargarCanciones();
 }
 
 async function reproducir(c) {
   if (!c) return;
   audio.src = c.audio_url;
   audio.play();
-  pImg.src = c.portada_url || '';
+  pImg.src = c.portada_url || 'icono.png';
   pTitulo.textContent = c.titulo;
   pArtista.textContent = c.perfiles?.nombre_artista || 'Artista';
-
   await window.supabaseClient.rpc('sumar_reproduccion', { cancion: c.id });
 }
+
+// ========== BUSCADOR ==========
+buscador.oninput = () => {
+  const q = buscador.value.toLowerCase().trim();
+  if (!q) return renderCanciones(todasCanciones);
+  const filtradas = todasCanciones.filter(c =>
+    c.titulo?.toLowerCase().includes(q) ||
+    c.genero?.toLowerCase().includes(q) ||
+    c.compositor?.toLowerCase().includes(q) ||
+    c.perfiles?.nombre_artista?.toLowerCase().includes(q)
+  );
+  renderCanciones(filtradas);
+};
 
 document.getElementById('nav-login').onclick = (e) => {
   e.preventDefault();
   window.location.href = 'registro.html';
 };
 
-cargarCanciones();
+init();
 </script>
 </body>
 </html>
