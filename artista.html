@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artista - SonoraPlay</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <h1>🎵 SonoraPlay</h1>
+  <a href="index.html">Inicio</a>
+  <a href="index.html#artistas">Artistas</a>
+  <a href="index.html#playlists">Playlists</a>
+  <a href="index.html#top">Top</a>
+  <a href="panel.html">Subir</a>
+  <a href="#" id="nav-login">Login</a>
+</nav>
+
+<div class="player-top">
+  <img id="p-img" src="icono.png" alt="">
+  <div class="p-info">
+    <strong id="p-titulo">Nada reproduciendo</strong>
+    <small id="p-artista"></small>
+  </div>
+  <audio id="audio" controls></audio>
+</div>
+
+<main>
+  <div id="perfil-artista" class="panel-header" style="background:linear-gradient(135deg,#1db954,#0d6e33);border-radius:14px;padding:20px;margin-bottom:20px;">
+    <h2 id="nombre-artista" style="margin:0;color:#fff;">Cargando...</h2>
+    <p id="info-artista" style="margin:5px 0 0;color:#e0ffe0;font-size:.9rem;"></p>
+  </div>
+
+  <h2>Canciones del artista</h2>
+  <div id="lista-canciones"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const lista = document.getElementById('lista-canciones');
+const audio = document.getElementById('audio');
+const pImg = document.getElementById('p-img');
+const pTitulo = document.getElementById('p-titulo');
+const pArtista = document.getElementById('p-artista');
+
+let usuarioActual = null;
+let artistaId = null;
+
+async function init() {
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  usuarioActual = session?.user || null;
+
+  // Obtener id del artista desde la URL (?id=xxx)
+  const params = new URLSearchParams(window.location.search);
+  artistaId = params.get('id');
+  if (!artistaId) {
+    document.getElementById('nombre-artista').textContent = 'Artista no especificado';
+    return;
+  }
+  await cargarPerfil();
+  await cargarCanciones();
+}
+
+async function cargarPerfil() {
+  const { data: p } = await window.supabaseClient
+    .from('perfiles').select('*').eq('id', artistaId).single();
+  if (!p) return;
+  document.getElementById('nombre-artista').textContent = p.nombre_artista || 'Artista';
+  document.getElementById('info-artista').textContent = p.insignia ? `⭐ ${p.insignia}` : 'Artista de SonoraPlay';
+  document.title = `${p.nombre_artista} - SonoraPlay`;
+}
+
+async function cargarCanciones() {
+  const { data, error } = await window.supabaseClient
+    .from('canciones')
+    .select('*, perfiles(nombre_artista)')
+    .eq('artista_id', artistaId)
+    .order('creado_en', { ascending: false });
+  if (error) { console.error(error); return; }
+  await renderCanciones(data || []);
+}
+
+async function renderCanciones(canciones) {
+  lista.innerHTML = '';
+  if (!canciones.length) {
+    lista.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;">Este artista aún no tiene canciones.</p>';
+    return;
+  }
+
+  const { data: todosLikes } = await window.supabaseClient
+    .from('likes').select('cancion_id, usuario_id');
+
+  const likesPorCancion = {};
+  (todosLikes || []).forEach(l => {
+    if (!likesPorCancion[l.cancion_id]) likesPorCancion[l.cancion_id] = [];
+    likesPorCancion[l.cancion_id].push(l.usuario_id);
+  });
+
+  canciones.forEach(c => {
+    const likes = likesPorCancion[c.id] || [];
+    const numLikes = likes.length;
+    const dioLike = usuarioActual && likes.includes(usuarioActual.id);
+
+    const div = document.createElement('div');
+    div.className = 'cancion';
+    div.innerHTML = `
+      <img class="portada" src="${c.portada_url || 'icono.png'}" alt="">
+      <div class="info">
+        <strong>${c.titulo}</strong>
+        <div class="artista">${c.perfiles?.nombre_artista || 'Artista'}</div>
+        ${c.compositor ? `<div class="compositor" style="color:#888;font-size:.75rem;">Comp: ${c.compositor}</div>` : ''}
+        <div class="meta">
+          <span class="genero">${c.genero || 'Otro'}</span>
+          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes}</span>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="like-btn ${dioLike ? 'liked' : ''}" data-like="${c.id}">${dioLike ? '❤' : '🤍'}</button>
+        <button data-play="${c.id}">▶</button>
+        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${c.titulo}.mp3">⬇</a>` : ''}
+      </div>
+    `;
+    lista.appendChild(div);
+  });
+
+  lista.querySelectorAll('button[data-play]').forEach(btn => {
+    btn.onclick = () => reproducir(canciones.find(c => c.id === btn.dataset.play));
+  });
+
+  lista.querySelectorAll('button[data-like]').forEach(btn => {
+    btn.onclick = () => toggleLike(btn.dataset.like, btn);
+  });
+}
+
+async function toggleLike(cancionId, btn) {
+  if (!usuarioActual) { alert('Inicia sesión para dar like'); return; }
+  const yaLike = btn.classList.contains('liked');
+  if (yaLike) {
+    await window.supabaseClient.from('likes')
+      .delete().eq('cancion_id', cancionId).eq('usuario_id', usuarioActual.id);
+  } else {
+    await window.supabaseClient.from('likes')
+      .insert({ cancion_id: cancionId, usuario_id: usuarioActual.id });
+  }
+  cargarCanciones();
+}
+
+async function reproducir(c) {
+  if (!c) return;
+  audio.src = c.audio_url;
+  audio.play();
+  pImg.src = c.portada_url || 'icono.png';
+  pTitulo.textContent = c.titulo;
+  pArtista.textContent = c.perfiles?.nombre_artista || 'Artista';
+  await window.supabaseClient.rpc('sumar_reproduccion', { cancion: c.id });
+}
+
+document.getElementById('nav-login').onclick = (e) => {
+  e.preventDefault();
+  window.location.href = 'registro.html';
+};
+
+init();
+</script>
+</body>
+  </html>
