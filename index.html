@@ -13,26 +13,15 @@ body {
   padding-bottom: 40px;
 }
 
-/* ===== NAVBAR ===== */
 .navbar {
   background: #181818; padding: 10px 15px;
   border-bottom: 1px solid #2a2a2a;
   position: sticky; top: 0; z-index: 100;
 }
-.navbar-top {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 10px;
-}
-.navbar-top img {
-  width: 38px; height: 38px; border-radius: 8px;
-  object-fit: cover;
-}
-.navbar-top h1 {
-  font-size: 1.3rem; color: #1db954; font-weight: bold;
-}
-.navbar-links {
-  display: flex; gap: 6px; overflow-x: auto;
-}
+.navbar-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.navbar-top img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+.navbar-top h1 { font-size: 1.3rem; color: #1db954; font-weight: bold; }
+.navbar-links { display: flex; gap: 6px; overflow-x: auto; }
 .navbar-links a {
   color: #ccc; text-decoration: none; font-size: .85rem;
   padding: 6px 12px; border-radius: 15px; white-space: nowrap;
@@ -40,11 +29,7 @@ body {
 }
 .navbar-links a.activo { background: #1db954; color: #000; font-weight: bold; }
 
-/* ===== BUSCADOR ===== */
-.buscador-bar {
-  background: #181818; padding: 10px 15px;
-  border-bottom: 1px solid #2a2a2a;
-}
+.buscador-bar { background: #181818; padding: 10px 15px; border-bottom: 1px solid #2a2a2a; }
 .buscador-bar input {
   width: 100%; padding: 10px 14px; border: none;
   border-radius: 20px; background: #2a2a2a;
@@ -52,7 +37,6 @@ body {
 }
 .buscador-bar input:focus { outline: 1px solid #1db954; }
 
-/* ===== REPRODUCTOR ARRIBA ===== */
 .player-top {
   background: #181818; border-bottom: 1px solid #2a2a2a;
   display: flex; align-items: center; gap: 10px;
@@ -70,11 +54,8 @@ body {
 }
 .player-top .p-info small { color: #aaa; font-size: .75rem; }
 .player-top audio { width: 140px; height: 34px; }
-@media (max-width: 480px) {
-  .player-top audio { width: 105px; }
-}
+@media (max-width: 480px) { .player-top audio { width: 105px; } }
 
-/* ===== CARRUSEL ===== */
 .carrusel-seccion {
   background: #181818; padding: 12px 0 12px 15px;
   border-bottom: 1px solid #2a2a2a;
@@ -118,7 +99,6 @@ body {
   box-shadow: 0 4px 12px rgba(0,0,0,.5);
 }
 
-/* ===== LISTA CANCIONES ===== */
 main { padding: 15px; max-width: 900px; margin: 0 auto; }
 h2 { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
 
@@ -156,6 +136,28 @@ h2 { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
 }
 .cancion .acciones a { background: #333; }
 .cancion .acciones .like-btn.liked { background: #e91e63; }
+
+/* Modal de descarga */
+.descarga-modal {
+  position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  background: #1e1e1e; padding: 15px;
+  border-radius: 12px; width: 260px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.7);
+  z-index: 9999; border: 1px solid #2a2a2a;
+}
+.descarga-modal .txt {
+  font-size: .85rem; margin-bottom: 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.descarga-modal .barra {
+  height: 8px; background: #2a2a2a; border-radius: 4px; overflow: hidden;
+}
+.descarga-modal .barra-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #1db954, #0d6e33);
+  transition: width .2s;
+}
 </style>
 </head>
 <body>
@@ -179,7 +181,6 @@ h2 { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
   <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género...">
 </div>
 
-<!-- REPRODUCTOR ARRIBA -->
 <div class="player-top">
   <img id="p-img" class="p-img vacio" src="" alt="">
   <div class="p-info">
@@ -189,7 +190,6 @@ h2 { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
   <audio id="audio" controls></audio>
 </div>
 
-<!-- CARRUSEL -->
 <section class="carrusel-seccion">
   <div class="carrusel" id="carrusel"></div>
 </section>
@@ -245,16 +245,13 @@ function renderCarrusel() {
     carrusel.innerHTML = '<p style="color:#666;padding:20px;">Aún no hay canciones para mostrar.</p>';
     return;
   }
-
   const populares = [...todasCanciones]
     .sort((a, b) => ((b.reproducciones || 0) + (likesPorCancion[b.id]?.length || 0) * 2)
                   - ((a.reproducciones || 0) + (likesPorCancion[a.id]?.length || 0) * 2))
     .slice(0, 3);
-
   const nuevas = [...todasCanciones]
     .sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en))
     .slice(0, 3);
-
   const destacadas = todasCanciones.filter(c => c.destacada_carrusel);
 
   const items = [
@@ -262,7 +259,6 @@ function renderCarrusel() {
     ...nuevas.map(c => ({ ...c, etiqueta: '🆕 Nueva' })),
     ...destacadas.map(c => ({ ...c, etiqueta: '⭐ Destacada' }))
   ];
-
   const vistos = new Set();
   const unicos = items.filter(c => {
     if (vistos.has(c.id)) return false;
@@ -285,7 +281,6 @@ function renderCarrusel() {
     `;
     carrusel.appendChild(div);
   });
-
   carrusel.querySelectorAll('button[data-play-carrusel]').forEach(btn => {
     btn.onclick = () => {
       const c = unicos.find(x => x.id === btn.dataset.playCarrusel);
@@ -303,12 +298,10 @@ function renderCanciones(canciones) {
     lista.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;">No se encontraron canciones.</p>';
     return;
   }
-
   canciones.forEach(c => {
     const likes = likesPorCancion[c.id] || [];
     const numLikes = likes.length;
     const dioLike = usuarioActual && likes.includes(usuarioActual.id);
-
     const div = document.createElement('div');
     div.className = 'cancion';
     div.innerHTML = `
@@ -316,7 +309,7 @@ function renderCanciones(canciones) {
       <div class="info">
         <strong>${c.titulo}</strong>
         <div class="artista">${c.perfiles?.nombre_artista || 'Artista'}</div>
-        ${c.compositor ? `<div class="compositor" style="color:#888;font-size:.75rem;">Comp: ${c.compositor}</div>` : ''}
+        ${c.compositor ? `<div style="color:#888;font-size:.75rem;">Comp: ${c.compositor}</div>` : ''}
         <div class="meta">
           <span class="genero">${c.genero || 'Otro'}</span>
           <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes}</span>
@@ -325,18 +318,19 @@ function renderCanciones(canciones) {
       <div class="acciones">
         <button class="like-btn ${dioLike ? 'liked' : ''}" data-like="${c.id}">${dioLike ? '❤' : '🤍'}</button>
         <button data-play="${c.id}">▶</button>
-        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${c.titulo}.mp3">⬇</a>` : ''}
+        ${c.permitir_descarga ? `<button class="descargar-btn" data-url="${c.audio_url}" data-nombre="${c.titulo}.mp3">⬇</button>` : ''}
       </div>
     `;
     lista.appendChild(div);
   });
-
   lista.querySelectorAll('button[data-play]').forEach(btn => {
     btn.onclick = () => reproducir(canciones.find(c => c.id === btn.dataset.play));
   });
-
   lista.querySelectorAll('button[data-like]').forEach(btn => {
     btn.onclick = () => toggleLike(btn.dataset.like, btn);
+  });
+  lista.querySelectorAll('.descargar-btn').forEach(btn => {
+    btn.onclick = () => descargarArchivo(btn.dataset.url, btn.dataset.nombre);
   });
 }
 
@@ -364,6 +358,75 @@ async function reproducir(c) {
   pTitulo.textContent = c.titulo;
   pArtista.textContent = c.perfiles?.nombre_artista || 'Artista';
   await window.supabaseClient.rpc('sumar_reproduccion', { cancion: c.id });
+}
+
+// ==== DESCARGA CON PROGRESO ====
+async function descargarArchivo(url, nombre) {
+  // Modal
+  const modal = document.createElement('div');
+  modal.className = 'descarga-modal';
+  modal.innerHTML = `
+    <div class="txt">Descargando: ${nombre}</div>
+    <div class="barra"><div class="barra-fill"></div></div>
+    <div class="txt" style="text-align:right;margin-top:6px;color:#1db954;" id="desc-pct">0%</div>
+  `;
+  document.body.appendChild(modal);
+  const fill = modal.querySelector('.barra-fill');
+  const pct = modal.querySelector('#desc-pct');
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Error descargando');
+    const total = Number(res.headers.get('Content-Length')) || 0;
+
+    if (!res.body) {
+      // Fallback: descarga directa
+      const blob = await res.blob();
+      triggerDownload(blob, nombre);
+      modal.remove();
+      return;
+    }
+
+    const reader = res.body.getReader();
+    const chunks = [];
+    let recibido = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      recibido += value.length;
+      if (total > 0) {
+        const p = Math.min(100, Math.round((recibido / total) * 100));
+        fill.style.width = p + '%';
+        pct.textContent = p + '%';
+      } else {
+        // Sin Content-Length: mostrar KB descargados
+        pct.textContent = (recibido / 1024).toFixed(0) + ' KB';
+        fill.style.width = '90%';
+      }
+    }
+    fill.style.width = '100%';
+    pct.textContent = '100%';
+
+    const blob = new Blob(chunks, { type: 'audio/mpeg' });
+    triggerDownload(blob, nombre);
+    setTimeout(() => modal.remove(), 1200);
+  } catch (err) {
+    pct.textContent = 'Error';
+    pct.style.color = '#ff5555';
+    setTimeout(() => modal.remove(), 2000);
+  }
+}
+
+function triggerDownload(blob, nombre) {
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
 }
 
 buscador.oninput = () => {
