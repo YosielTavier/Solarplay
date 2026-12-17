@@ -60,6 +60,17 @@ h2.sec { color: #1db954; font-size: 1.1rem; margin: 20px 0 10px; }
 .form-box .msg.ok { color: #1db954; }
 .form-box .msg.error { color: #ff5555; }
 
+.barra {
+  width: 100%; height: 10px; background: #2a2a2a;
+  border-radius: 5px; margin-top: 10px; overflow: hidden;
+}
+.barra-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #1db954, #0d6e33);
+  transition: width 0.2s ease;
+  border-radius: 5px;
+}
+
 .cancion {
   background: #1e1e1e; border-radius: 12px;
   padding: 12px; margin-bottom: 10px;
@@ -176,6 +187,25 @@ GENEROS.forEach(g => {
 let usuarioId = null;
 let perfil = null;
 
+function subirConProgreso(url, formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => {
+      try {
+        const resp = JSON.parse(xhr.responseText);
+        if (xhr.status >= 200 && xhr.status < 300) resolve(resp);
+        else reject(new Error(resp.error?.message || 'Error en la subida'));
+      } catch (err) { reject(err); }
+    };
+    xhr.onerror = () => reject(new Error('Error de red'));
+    xhr.send(formData);
+  });
+}
+
 async function init() {
   const { data: { session } } = await window.supabaseClient.auth.getSession();
   if (!session) { noAuth.style.display = 'block'; return; }
@@ -201,13 +231,9 @@ async function cargarMisCanciones() {
   const canciones = data || [];
   const cont = document.getElementById('mis-canciones');
   cont.innerHTML = '';
+  if (!canciones.length) cont.innerHTML = '<p style="color:#aaa;">Aún no has subido canciones.</p>';
 
-  if (!canciones.length) {
-    cont.innerHTML = '<p style="color:#aaa;">Aún no has subido canciones.</p>';
-  }
-
-  const { data: todosLikes } = await window.supabaseClient
-    .from('likes').select('cancion_id');
+  const { data: todosLikes } = await window.supabaseClient.from('likes').select('cancion_id');
   const likesPorCancion = {};
   (todosLikes || []).forEach(l => {
     likesPorCancion[l.cancion_id] = (likesPorCancion[l.cancion_id] || 0) + 1;
@@ -268,7 +294,7 @@ function renderTienda() {
 document.getElementById('form-subir').onsubmit = async (e) => {
   e.preventDefault();
   msgSubir.className = 'msg';
-  msgSubir.textContent = 'Subiendo, espera...';
+  msgSubir.textContent = 'Subiendo...';
 
   const archivo = document.getElementById('archivo').files[0];
   const portada = document.getElementById('portada').files[0];
@@ -286,20 +312,29 @@ document.getElementById('form-subir').onsubmit = async (e) => {
   }
 
   try {
-    const fdAudio = new FormData();
-    fdAudio.append('file', archivo);
-    fdAudio.append('upload_preset', CLOUDINARY_PRESET);
-    const rAudio = await fetch(CLOUDINARY_MUSICA_URL, { method: 'POST', body: fdAudio });
-    const jAudio = await rAudio.json();
-    if (!jAudio.secure_url) throw new Error('Error subiendo audio: ' + (jAudio.error?.message || 'desconocido'));
-
+    // Subir portada
+    msgSubir.className = 'msg';
+    msgSubir.innerHTML = 'Subiendo portada... <div class="barra"><div id="barra-portada" class="barra-fill"></div></div>';
     const fdImg = new FormData();
     fdImg.append('file', portada);
     fdImg.append('upload_preset', CLOUDINARY_PRESET);
-    const rImg = await fetch(CLOUDINARY_PORTADA_URL, { method: 'POST', body: fdImg });
-    const jImg = await rImg.json();
-    if (!jImg.secure_url) throw new Error('Error subiendo portada: ' + (jImg.error?.message || 'desconocido'));
+    const jImg = await subirConProgreso(CLOUDINARY_PORTADA_URL, fdImg, pct => {
+      document.getElementById('barra-portada').style.width = pct + '%';
+    });
+    if (!jImg.secure_url) throw new Error('Error subiendo portada');
 
+    // Subir audio
+    msgSubir.innerHTML = 'Subiendo audio... <div class="barra"><div id="barra-audio" class="barra-fill"></div></div>';
+    const fdAudio = new FormData();
+    fdAudio.append('file', archivo);
+    fdAudio.append('upload_preset', CLOUDINARY_PRESET);
+    const jAudio = await subirConProgreso(CLOUDINARY_MUSICA_URL, fdAudio, pct => {
+      document.getElementById('barra-audio').style.width = pct + '%';
+    });
+    if (!jAudio.secure_url) throw new Error('Error subiendo audio');
+
+    // Guardar en Supabase
+    msgSubir.innerHTML = 'Guardando datos...';
     const { error } = await window.supabaseClient.from('canciones').insert({
       artista_id: usuarioId,
       titulo: document.getElementById('titulo').value,
