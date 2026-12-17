@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Panel de Artista - Solarplay</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <h1>🎵 Solarplay</h1>
+  <a href="index.html">Inicio</a>
+  <a href="panel.html" class="activo">Mi panel</a>
+  <a href="#" id="btn-salir">Salir</a>
+</nav>
+
+<main>
+  <div id="no-auth" style="display:none;text-align:center;padding:40px;">
+    <p>Debes iniciar sesión para subir música.</p>
+    <a href="registro.html" style="color:#1db954;">Ir a login →</a>
+  </div>
+
+  <div id="panel-artista" style="display:none;">
+    <h2>Subir nueva canción</h2>
+    <div class="form-box">
+      <form id="form-subir">
+        <label>Título de la canción</label>
+        <input id="titulo" required>
+        <label>Género</label>
+        <select id="genero" required></select>
+        <label>Año</label>
+        <input id="anio" type="number" value="2025" required>
+        <label>Portada (imagen)</label>
+        <input id="portada" type="file" accept="image/*" required>
+        <label>Archivo MP3</label>
+        <input id="archivo" type="file" accept="audio/*" required>
+        <label><input id="permitir" type="checkbox" checked style="width:auto;margin-right:6px;"> Permitir descarga</label>
+        <button type="submit">Subir canción</button>
+        <div class="msg" id="msg-subir"></div>
+      </form>
+    </div>
+
+    <h2>Mis canciones</h2>
+    <div id="mis-canciones"></div>
+
+    <h2>Espacio usado</h2>
+    <div id="espacio-info" style="color:#bbb;margin-bottom:20px;"></div>
+
+    <h2>Tienda de packs</h2>
+    <div id="tienda"></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const noAuth = document.getElementById('no-auth');
+const panel = document.getElementById('panel-artista');
+const msgSubir = document.getElementById('msg-subir');
+const selectGenero = document.getElementById('genero');
+
+GENEROS.forEach(g => {
+  const o = document.createElement('option');
+  o.value = g; o.textContent = g;
+  selectGenero.appendChild(o);
+});
+
+let usuarioId = null;
+let perfil = null;
+
+async function init() {
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  if (!session) { noAuth.style.display = 'block'; return; }
+
+  usuarioId = session.user.id;
+  const { data: p } = await window.supabaseClient
+    .from('perfiles').select('*').eq('id', usuarioId).single();
+  perfil = p;
+
+  noAuth.style.display = 'none';
+  panel.style.display = 'block';
+  cargarMisCanciones();
+}
+
+async function cargarMisCanciones() {
+  const { data } = await window.supabaseClient
+    .from('canciones').select('*')
+    .eq('artista_id', usuarioId)
+    .order('creado_en', { ascending: false });
+
+  const canciones = data || [];
+  const cont = document.getElementById('mis-canciones');
+  cont.innerHTML = '';
+  let mbUsados = 0;
+  canciones.forEach(c => {
+    mbUsados += Number(c.archivo_mb || 0);
+    const div = document.createElement('div');
+    div.className = 'cancion';
+    div.innerHTML = `
+      <img class="portada" src="${c.portada_url || ''}">
+      <div class="info">
+        <strong>${c.titulo}</strong>
+        <div class="meta">
+          <span class="genero">${c.genero}</span>
+          <span class="stats">▶ ${c.reproducciones} · 💾 ${Number(c.archivo_mb).toFixed(1)} MB</span>
+        </div>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+
+  const extra = perfil?.espacio_extra_mb || 0;
+  const limiteTotal = LIMITE_GRATIS_MB + extra;
+  document.getElementById('espacio-info').textContent =
+    `Has usado ${mbUsados.toFixed(2)} MB de ${limiteTotal} MB.`;
+
+  if (mbUsados >= limiteTotal) renderTienda();
+  else document.getElementById('tienda').innerHTML =
+    '<p style="color:#aaa;">Aún tienes espacio disponible.</p>';
+}
+
+function renderTienda() {
+  const packs = [
+    { nombre: "Pack 1", mb: 50, precio: "$5", promo: "1 semana destacado" },
+    { nombre: "Pack 2", mb: 150, precio: "$10", promo: "1 mes destacado + insignia VIP" },
+    { nombre: "Pack 3", mb: 500, precio: "$20", promo: "Destacado permanente + insignia" }
+  ];
+  const cont = document.getElementById('tienda');
+  cont.innerHTML = '';
+  packs.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'pack';
+    div.innerHTML = `
+      <div class="pack-info">
+        <strong>${p.nombre} (+${p.mb} MB)</strong>
+        <small>${p.precio} · ${p.promo}</small>
+      </div>
+      <a href="https://wa.me/${WHATSAPP_NUMERO}?text=Hola,%20quiero%20comprar%20el%20${encodeURIComponent(p.nombre)}" target="_blank">Comprar</a>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+document.getElementById('form-subir').onsubmit = async (e) => {
+  e.preventDefault();
+  msgSubir.className = 'msg';
+  msgSubir.textContent = 'Subiendo, espera...';
+
+  const archivo = document.getElementById('archivo').files[0];
+  const portada = document.getElementById('portada').files[0];
+  const mb = archivo.size / (1024 * 1024);
+
+  const { data: misCanciones } = await window.supabaseClient
+    .from('canciones').select('archivo_mb').eq('artista_id', usuarioId);
+  const usado = (misCanciones || []).reduce((s, c) => s + Number(c.archivo_mb || 0), 0);
+  const limite = LIMITE_GRATIS_MB + (perfil?.espacio_extra_mb || 0);
+  if (usado + mb > limite) {
+    msgSubir.className = 'msg error';
+    msgSubir.textContent = `Te pasas del límite (${limite} MB). Compra un pack abajo.`;
+    renderTienda();
+    return;
+  }
+
+  try {
+    const fdAudio = new FormData();
+    fdAudio.append('file', archivo);
+    fdAudio.append('upload_preset', CLOUDINARY_PRESET);
+    const rAudio = await fetch(CLOUDINARY_MUSICA_URL, { method: 'POST', body: fdAudio });
+    const jAudio = await rAudio.json();
+    if (!jAudio.secure_url) throw new Error('Error subiendo audio: ' + (jAudio.error?.message || 'desconocido'));
+
+    const fdImg = new FormData();
+    fdImg.append('file', portada);
+    fdImg.append('upload_preset', CLOUDINARY_PRESET);
+    const rImg = await fetch(CLOUDINARY_PORTADA_URL, { method: 'POST', body: fdImg });
+    const jImg = await rImg.json();
+    if (!jImg.secure_url) throw new Error('Error subiendo portada: ' + (jImg.error?.message || 'desconocido'));
+
+    const { error } = await window.supabaseClient.from('canciones').insert({
+      artista_id: usuarioId,
+      titulo: document.getElementById('titulo').value,
+      genero: selectGenero.value,
+      anio: parseInt(document.getElementById('anio').value),
+      portada_url: jImg.secure_url,
+      audio_url: jAudio.secure_url,
+      archivo_mb: mb,
+      permitir_descarga: document.getElementById('permitir').checked
+    });
+    if (error) throw error;
+
+    msgSubir.className = 'msg ok';
+    msgSubir.textContent = '¡Canción subida! 🎉';
+    document.getElementById('form-subir').reset();
+    cargarMisCanciones();
+  } catch (err) {
+    msgSubir.className = 'msg error';
+    msgSubir.textContent = err.message;
+  }
+};
+
+document.getElementById('btn-salir').onclick = async (e) => {
+  e.preventDefault();
+  await window.supabaseClient.auth.signOut();
+  window.location.href = 'index.html';
+};
+
+init();
+</script>
+</body>
+</html>
