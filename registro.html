@@ -3,20 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Registro de Artistas</title>
-<link rel="stylesheet" href="styles.css">
+<title>Registro - SonoraPlay</title>
+<link rel="icon" type="image/png" href="icono.png">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #121212; color: #fff;
+  padding-bottom: 40px;
+}
+.navbar {
+  background: #181818; padding: 10px 15px;
+  border-bottom: 1px solid #2a2a2a;
+}
+.navbar-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.navbar-top img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
+.navbar-top h1 { font-size: 1.3rem; color: #1db954; }
+.navbar-links { display: flex; gap: 6px; overflow-x: auto; }
+.navbar-links a {
+  color: #ccc; text-decoration: none; font-size: .85rem;
+  padding: 6px 12px; border-radius: 15px; white-space: nowrap;
+  background: #2a2a2a;
+}
+.navbar-links a.activo { background: #1db954; color: #000; font-weight: bold; }
+
+main { padding: 15px; max-width: 500px; margin: 0 auto; }
+
+.form-box {
+  background: #1e1e1e; padding: 20px;
+  border-radius: 12px; margin-bottom: 20px;
+}
+.form-box h2 { color: #1db954; font-size: 1.1rem; margin-bottom: 10px; }
+.form-box label { display: block; margin: 12px 0 5px; font-size: .85rem; color: #bbb; }
+.form-box input {
+  width: 100%; padding: 11px; border: none;
+  border-radius: 6px; background: #2a2a2a; color: #fff;
+  font-size: .95rem;
+}
+.form-box input:focus { outline: 1px solid #1db954; }
+.form-box button[type="submit"] {
+  width: 100%; padding: 12px; margin-top: 15px;
+  background: #1db954; color: #000;
+  border: none; border-radius: 8px;
+  font-weight: bold; font-size: 1rem; cursor: pointer;
+}
+.form-box .msg { margin-top: 10px; font-size: .85rem; text-align: center; }
+.form-box .msg.ok { color: #1db954; }
+.form-box .msg.error { color: #ff5555; }
+hr { border: none; border-top: 1px solid #333; margin: 20px 0; }
+</style>
 </head>
 <body>
 
 <nav class="navbar">
-  <h1>🎵 Solarplay</h1>
-  <a href="index.html">Inicio</a>
-  <a href="#" class="activo">Registro</a>
+  <div class="navbar-top">
+    <img src="icono.png" alt="SonoraPlay">
+    <h1>SonoraPlay</h1>
+  </div>
+  <div class="navbar-links">
+    <a href="index.html">Inicio</a>
+    <a href="#" class="activo">Registro</a>
+  </div>
 </nav>
 
 <main>
   <div class="form-box">
-    <h2>Crear cuenta de artista</h2>
+    <h2>🎤 Crear cuenta de artista</h2>
     <form id="form-registro">
       <label>Nombre real</label>
       <input id="nombre-real" required>
@@ -26,14 +78,15 @@
       <input id="edad" type="number" required>
       <label>Correo electrónico</label>
       <input id="email" type="email" required>
-      <label>Contraseña</label>
+      <label>Contraseña (mínimo 6 caracteres)</label>
       <input id="pass" type="password" required minlength="6">
       <button type="submit">Registrarme</button>
       <div class="msg" id="msg"></div>
     </form>
+  </div>
 
-    <hr style="margin:20px 0;border-color:#333;">
-    <h2>Iniciar sesión</h2>
+  <div class="form-box">
+    <h2>🔑 Iniciar sesión</h2>
     <form id="form-login">
       <label>Correo</label>
       <input id="login-email" type="email" required>
@@ -61,7 +114,17 @@ document.getElementById('form-registro').onsubmit = async (e) => {
     password: document.getElementById('pass').value
   });
 
-  if (error) { msg.className = 'msg error'; msg.textContent = error.message; return; }
+  if (error) {
+    msg.className = 'msg error';
+    msg.textContent = error.message;
+    return;
+  }
+
+  if (!data.user) {
+    msg.className = 'msg error';
+    msg.textContent = 'Error creando usuario';
+    return;
+  }
 
   const { error: errPerfil } = await window.supabaseClient.from('perfiles').insert({
     id: data.user.id,
@@ -70,10 +133,14 @@ document.getElementById('form-registro').onsubmit = async (e) => {
     edad: parseInt(document.getElementById('edad').value)
   });
 
-  if (errPerfil) { msg.className = 'msg error'; msg.textContent = errPerfil.message; return; }
+  if (errPerfil) {
+    msg.className = 'msg error';
+    msg.textContent = 'Error en perfil: ' + errPerfil.message;
+    return;
+  }
 
   msg.className = 'msg ok';
-  msg.textContent = '¡Cuenta creada! Ya puedes iniciar sesión.';
+  msg.textContent = '¡Cuenta creada! Ya puedes iniciar sesión abajo.';
   document.getElementById('form-registro').reset();
 };
 
@@ -87,7 +154,11 @@ document.getElementById('form-login').onsubmit = async (e) => {
     password: document.getElementById('login-pass').value
   });
 
-  if (error) { msgLogin.className = 'msg error'; msgLogin.textContent = error.message; return; }
+  if (error) {
+    msgLogin.className = 'msg error';
+    msgLogin.textContent = error.message;
+    return;
+  }
 
   window.location.href = 'panel.html';
 };
