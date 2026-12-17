@@ -3,28 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎵 SonoraPlay</title>
+<title>SonoraPlay</title>
 <link rel="icon" type="image/png" href="icono.png">
-<link rel="stylesheet" href="styles.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #121212; color: #fff;
+  padding-bottom: 40px;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  background: #181818; padding: 10px 15px;
+  border-bottom: 1px solid #2a2a2a;
+  position: sticky; top: 0; z-index: 100;
+}
+.navbar-top {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.navbar-top img {
+  width: 38px; height: 38px; border-radius: 8px;
+  object-fit: cover;
+}
+.navbar-top h1 {
+  font-size: 1.3rem; color: #1db954; font-weight: bold;
+}
+.navbar-links {
+  display: flex; gap: 6px; overflow-x: auto;
+}
+.navbar-links a {
+  color: #ccc; text-decoration: none; font-size: .85rem;
+  padding: 6px 12px; border-radius: 15px; white-space: nowrap;
+  background: #2a2a2a;
+}
+.navbar-links a.activo { background: #1db954; color: #000; font-weight: bold; }
+
+/* ===== BUSCADOR ===== */
+.buscador-bar {
+  background: #181818; padding: 10px 15px;
+  border-bottom: 1px solid #2a2a2a;
+}
+.buscador-bar input {
+  width: 100%; padding: 10px 14px; border: none;
+  border-radius: 20px; background: #2a2a2a;
+  color: #fff; font-size: .9rem;
+}
+.buscador-bar input:focus { outline: 1px solid #1db954; }
+
+/* ===== REPRODUCTOR ARRIBA ===== */
+.player-top {
+  background: #181818; border-bottom: 1px solid #2a2a2a;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 15px;
+}
+.player-top .p-img {
+  width: 48px; height: 48px; border-radius: 8px;
+  object-fit: cover; background: #2a2a2a; flex-shrink: 0;
+}
+.player-top .p-img.vacio { display: none; }
+.player-top .p-info { flex: 1; min-width: 0; }
+.player-top .p-info strong {
+  display: block; font-size: .9rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.player-top .p-info small { color: #aaa; font-size: .75rem; }
+.player-top audio { width: 140px; height: 34px; }
+@media (max-width: 480px) {
+  .player-top audio { width: 105px; }
+}
+
+/* ===== CARRUSEL ===== */
+.carrusel-seccion {
+  background: #181818; padding: 12px 0 12px 15px;
+  border-bottom: 1px solid #2a2a2a;
+}
+.carrusel {
+  display: flex; gap: 12px; overflow-x: auto;
+  scroll-snap-type: x mandatory; padding-right: 15px;
+}
+.carrusel::-webkit-scrollbar { height: 4px; }
+.carrusel::-webkit-scrollbar-thumb { background: #1db954; border-radius: 2px; }
+.carrusel-item {
+  min-width: 150px; max-width: 150px;
+  background: #1e1e1e; border-radius: 12px;
+  padding: 10px; position: relative;
+  scroll-snap-align: start; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.carrusel-item img {
+  width: 100%; aspect-ratio: 1/1;
+  border-radius: 8px; object-fit: cover;
+}
+.carrusel-etiqueta {
+  position: absolute; top: 14px; left: 14px;
+  background: rgba(0,0,0,.8); color: #1db954;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: .65rem; font-weight: bold;
+}
+.carrusel-info strong {
+  display: block; font-size: .85rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.carrusel-info small {
+  color: #aaa; font-size: .75rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.carrusel-play {
+  position: absolute; bottom: 55px; right: 15px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #1db954; color: #fff; border: none;
+  font-size: 1rem; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.5);
+}
+
+/* ===== LISTA CANCIONES ===== */
+main { padding: 15px; max-width: 900px; margin: 0 auto; }
+h2 { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
+
+.cancion {
+  background: #1e1e1e; border-radius: 12px;
+  padding: 12px; margin-bottom: 10px;
+  display: flex; gap: 12px; align-items: center;
+}
+.cancion .portada {
+  width: 60px; height: 60px; border-radius: 8px;
+  object-fit: cover; flex-shrink: 0; background: #333;
+}
+.cancion .info { flex: 1; min-width: 0; }
+.cancion .info strong {
+  display: block; font-size: .95rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cancion .info .artista { color: #bbb; font-size: .85rem; }
+.cancion .info .meta {
+  display: flex; gap: 6px; align-items: center;
+  margin-top: 4px; flex-wrap: wrap;
+}
+.cancion .info .genero {
+  background: #1db954; color: #000;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: .7rem; font-weight: bold;
+}
+.cancion .info .stats { color: #aaa; font-size: .75rem; }
+.cancion .acciones { display: flex; gap: 6px; flex-shrink: 0; }
+.cancion .acciones button, .cancion .acciones a {
+  background: #1db954; color: #fff; border: none;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none; cursor: pointer; font-size: 1rem;
+}
+.cancion .acciones a { background: #333; }
+.cancion .acciones .like-btn.liked { background: #e91e63; }
+</style>
 </head>
 <body>
 
 <nav class="navbar">
-  <h1>🎵 SonoraPlay</h1>
-  <a href="index.html" class="activo">Inicio</a>
-  <a href="#artistas">Artistas</a>
-  <a href="#playlists">Playlists</a>
-  <a href="#top">Top</a>
-  <a href="panel.html">Subir</a>
-  <a href="#" id="nav-login">Login</a>
+  <div class="navbar-top">
+    <img src="icono.png" alt="SonoraPlay">
+    <h1>SonoraPlay</h1>
+  </div>
+  <div class="navbar-links">
+    <a href="index.html" class="activo">Inicio</a>
+    <a href="#artistas">Artistas</a>
+    <a href="#playlists">Playlists</a>
+    <a href="#top">Top</a>
+    <a href="panel.html">Subir</a>
+    <a href="#" id="nav-login">Login</a>
+  </div>
 </nav>
 
 <div class="buscador-bar">
   <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género...">
 </div>
 
+<!-- REPRODUCTOR ARRIBA -->
 <div class="player-top">
-  <img id="p-img" src="icono.png" alt="">
+  <img id="p-img" class="p-img vacio" src="" alt="">
   <div class="p-info">
     <strong id="p-titulo">Nada reproduciendo</strong>
     <small id="p-artista"></small>
@@ -32,13 +189,13 @@
   <audio id="audio" controls></audio>
 </div>
 
-<!-- 🎠 CARRUSEL AUTOMÁTICO -->
+<!-- CARRUSEL -->
 <section class="carrusel-seccion">
   <div class="carrusel" id="carrusel"></div>
 </section>
 
 <main>
-  <h2 id="titulo-seccion">🎵 Todas las canciones</h2>
+  <h2>🎵 Todas las canciones</h2>
   <div id="lista-canciones"></div>
 </main>
 
@@ -83,25 +240,21 @@ async function cargarCanciones() {
   renderCanciones(todasCanciones);
 }
 
-// ========== CARRUSEL ==========
 function renderCarrusel() {
   if (!todasCanciones.length) {
     carrusel.innerHTML = '<p style="color:#666;padding:20px;">Aún no hay canciones para mostrar.</p>';
     return;
   }
 
-  // 3 más populares (por reproducciones + likes*2)
   const populares = [...todasCanciones]
     .sort((a, b) => ((b.reproducciones || 0) + (likesPorCancion[b.id]?.length || 0) * 2)
                   - ((a.reproducciones || 0) + (likesPorCancion[a.id]?.length || 0) * 2))
     .slice(0, 3);
 
-  // 3 más nuevas
   const nuevas = [...todasCanciones]
     .sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en))
     .slice(0, 3);
 
-  // Destacadas manualmente por admin
   const destacadas = todasCanciones.filter(c => c.destacada_carrusel);
 
   const items = [
@@ -110,7 +263,6 @@ function renderCarrusel() {
     ...destacadas.map(c => ({ ...c, etiqueta: '⭐ Destacada' }))
   ];
 
-  // Evitar duplicados
   const vistos = new Set();
   const unicos = items.filter(c => {
     if (vistos.has(c.id)) return false;
@@ -138,22 +290,13 @@ function renderCarrusel() {
     btn.onclick = () => {
       const c = unicos.find(x => x.id === btn.dataset.playCarrusel);
       reproducir(c);
-      // Ir a la página del artista
-      if (c?.artista_id) window.location.href = `artista.html?id=${c.artista_id}`;
+      if (c?.artista_id) {
+        setTimeout(() => { window.location.href = `artista.html?id=${c.artista_id}`; }, 300);
+      }
     };
   });
-
-  // Auto-slide cada 4s
-  if (carrusel.children.length > 1) {
-    let index = 0;
-    setInterval(() => {
-      index = (index + 1) % carrusel.children.length;
-      carrusel.children[index].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }, 4000);
-  }
 }
 
-// ========== LISTA ==========
 function renderCanciones(canciones) {
   lista.innerHTML = '';
   if (!canciones.length) {
@@ -214,13 +357,15 @@ async function reproducir(c) {
   if (!c) return;
   audio.src = c.audio_url;
   audio.play();
-  pImg.src = c.portada_url || 'icono.png';
+  if (c.portada_url) {
+    pImg.src = c.portada_url;
+    pImg.classList.remove('vacio');
+  }
   pTitulo.textContent = c.titulo;
   pArtista.textContent = c.perfiles?.nombre_artista || 'Artista';
   await window.supabaseClient.rpc('sumar_reproduccion', { cancion: c.id });
 }
 
-// ========== BUSCADOR ==========
 buscador.oninput = () => {
   const q = buscador.value.toLowerCase().trim();
   if (!q) return renderCanciones(todasCanciones);
