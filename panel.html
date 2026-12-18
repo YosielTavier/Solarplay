@@ -5,110 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Panel de Artista - SonoraPlay</title>
 <link rel="icon" type="image/png" href="icono.png">
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: #121212; color: #fff;
-  padding-bottom: 40px;
-}
-.navbar {
-  background: #181818; padding: 10px 15px;
-  border-bottom: 1px solid #2a2a2a;
-}
-.navbar-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.navbar-top img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
-.navbar-top h1 { font-size: 1.3rem; color: #1db954; }
-.navbar-links { display: flex; gap: 6px; overflow-x: auto; }
-.navbar-links a {
-  color: #ccc; text-decoration: none; font-size: .85rem;
-  padding: 6px 12px; border-radius: 15px; white-space: nowrap;
-  background: #2a2a2a;
-}
-.navbar-links a.activo { background: #1db954; color: #000; font-weight: bold; }
-
-main { padding: 15px; max-width: 700px; margin: 0 auto; }
-
-.panel-header {
-  background: linear-gradient(135deg, #1db954, #0d6e33);
-  border-radius: 14px; padding: 20px; margin-bottom: 20px;
-}
-.panel-header h2 { margin: 0; color: #fff; }
-.panel-header p { margin: 5px 0 0; color: #e0ffe0; font-size: .9rem; }
-
-h2.sec { color: #1db954; font-size: 1.1rem; margin: 20px 0 10px; }
-
-.form-box {
-  background: #1e1e1e; padding: 20px;
-  border-radius: 12px; margin-bottom: 20px;
-}
-.form-box label { display: block; margin: 10px 0 5px; font-size: .85rem; color: #bbb; }
-.form-box input, .form-box select {
-  width: 100%; padding: 11px; border: none;
-  border-radius: 6px; background: #2a2a2a; color: #fff;
-  font-size: .95rem;
-}
-.form-box input[type="file"] { padding: 8px; }
-.form-box input[type="checkbox"] { width: auto; margin-right: 6px; }
-.form-box button[type="submit"] {
-  width: 100%; padding: 12px; margin-top: 15px;
-  background: #1db954; color: #000;
-  border: none; border-radius: 8px;
-  font-weight: bold; font-size: 1rem; cursor: pointer;
-}
-.form-box .msg { margin-top: 10px; font-size: .85rem; text-align: center; }
-.form-box .msg.ok { color: #1db954; }
-.form-box .msg.error { color: #ff5555; }
-
-.barra {
-  width: 100%; height: 10px; background: #2a2a2a;
-  border-radius: 5px; margin-top: 10px; overflow: hidden;
-}
-.barra-fill {
-  height: 100%; width: 0%;
-  background: linear-gradient(90deg, #1db954, #0d6e33);
-  transition: width 0.2s ease;
-  border-radius: 5px;
-}
-
-.cancion {
-  background: #1e1e1e; border-radius: 12px;
-  padding: 12px; margin-bottom: 10px;
-  display: flex; gap: 12px; align-items: center;
-}
-.cancion .portada {
-  width: 60px; height: 60px; border-radius: 8px;
-  object-fit: cover; flex-shrink: 0; background: #333;
-}
-.cancion .info { flex: 1; min-width: 0; }
-.cancion .info strong {
-  display: block; font-size: .95rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.cancion .info .meta {
-  display: flex; gap: 6px; align-items: center;
-  margin-top: 4px; flex-wrap: wrap;
-}
-.cancion .info .genero {
-  background: #1db954; color: #000;
-  padding: 2px 8px; border-radius: 10px;
-  font-size: .7rem; font-weight: bold;
-}
-.cancion .info .stats { color: #aaa; font-size: .75rem; }
-
-.pack {
-  background: #1e1e1e; border-radius: 12px;
-  padding: 15px; margin-bottom: 10px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.pack .pack-info strong { display: block; font-size: 1rem; }
-.pack .pack-info small { color: #aaa; font-size: .8rem; }
-.pack a {
-  background: #25D366; color: #fff;
-  padding: 10px 15px; border-radius: 20px;
-  text-decoration: none; font-size: .85rem; font-weight: bold;
-}
-</style>
+<link rel="stylesheet" href="core.css">
 </head>
 <body>
 
@@ -116,6 +13,7 @@ h2.sec { color: #1db954; font-size: 1.1rem; margin: 20px 0 10px; }
   <div class="navbar-top">
     <img src="icono.png" alt="SonoraPlay">
     <h1>SonoraPlay</h1>
+    <button id="btn-tema" class="btn-tema">☀️</button>
   </div>
   <div class="navbar-links">
     <a href="index.html">Inicio</a>
@@ -126,44 +24,77 @@ h2.sec { color: #1db954; font-size: 1.1rem; margin: 20px 0 10px; }
 
 <main>
   <div id="no-auth" style="display:none;text-align:center;padding:40px;">
-    <p>Debes iniciar sesión para subir música.</p>
-    <p style="margin-top:15px;"><a href="registro.html" style="color:#1db954;">Ir a login →</a></p>
+    <p>Debes iniciar sesión.</p>
+    <p style="margin-top:12px;"><a href="registro.html" style="color:var(--accent);">Ir a login →</a></p>
   </div>
 
   <div id="panel-artista" style="display:none;">
-    <div class="panel-header">
-      <h2 id="saludo-artista">Hola</h2>
-      <p>Panel de Artista · SonoraPlay</p>
+    <div class="perfil-hero">
+      <img id="mi-foto" src="icono.png" alt="">
+      <div style="flex:1;min-width:0;">
+        <h2 id="saludo-artista">Hola</h2>
+        <p>Panel de Artista · SonoraPlay</p>
+      </div>
     </div>
 
+    <!-- Perfil profesional -->
+    <h2 class="sec">👤 Mi perfil de artista</h2>
+    <div class="form-box">
+      <label>Foto de perfil</label>
+      <input id="foto-input" type="file" accept="image/*">
+      <label>Biografía</label>
+      <textarea id="bio-input" rows="2" placeholder="Cuéntale a tus oyentes quién eres..."></textarea>
+      <label>Instagram (sin @)</label>
+      <input id="ig-input" placeholder="tu_usuario">
+      <label>TikTok (sin @)</label>
+      <input id="tt-input" placeholder="tu_usuario">
+      <button class="btn" id="btn-guardar-perfil">Guardar perfil</button>
+    </div>
+
+    <!-- Invitar amigos / referidos -->
+    <h2 class="sec">🎁 Invitar amigos (+10 MB para ambos)</h2>
+    <div class="form-box">
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:8px;">Comparte tu enlace. Cuando un amigo se registre con él, ambos ganan +10 MB gratis.</p>
+      <input id="link-referido" readonly style="margin-bottom:8px;">
+      <button class="btn" id="btn-copiar-ref" style="margin-top:0;">📋 Copiar enlace</button>
+    </div>
+
+    <!-- Subir canción -->
     <h2 class="sec">🎵 Subir nueva canción</h2>
     <div class="form-box">
       <form id="form-subir">
-        <label>Título de la canción</label>
+        <label>Título</label>
         <input id="titulo" required>
         <label>Nombre de artista</label>
-        <input id="nombre-artista-cancion" placeholder="Ej: ΔP3X" required>
+        <input id="nombre-artista-cancion" required>
         <label>Compositor (opcional)</label>
-        <input id="compositor" placeholder="Ej: Yosiel Tavier">
+        <input id="compositor">
         <label>Género</label>
         <select id="genero" required></select>
         <label>Año</label>
-        <input id="anio" type="number" value="2025" required>
-        <label>Portada (imagen)</label>
+        <input id="anio" type="number" value="2026" required>
+        <label>Portada</label>
         <input id="portada" type="file" accept="image/*" required>
         <label>Archivo MP3</label>
         <input id="archivo" type="file" accept="audio/*" required>
         <label><input id="permitir" type="checkbox" checked> Permitir descarga</label>
-        <button type="submit">Subir canción</button>
+        <button type="submit" id="btn-subir">Subir canción</button>
         <div class="msg" id="msg-subir"></div>
       </form>
     </div>
+
+    <!-- Estadísticas y gráficos -->
+    <h2 class="sec">📊 Estadísticas de mis canciones</h2>
+    <div id="grafico-canciones"></div>
+
+    <h2 class="sec">🌍 Origen de mis oyentes</h2>
+    <div id="origen-oyentes" class="form-box">Cargando...</div>
 
     <h2 class="sec">📀 Mis canciones</h2>
     <div id="mis-canciones"></div>
 
     <h2 class="sec">💾 Espacio usado</h2>
-    <div id="espacio-info" style="color:#bbb;margin-bottom:20px;"></div>
+    <div id="espacio-info" style="color:var(--muted);margin-bottom:18px;"></div>
 
     <h2 class="sec">🛒 Tienda de packs</h2>
     <div id="tienda"></div>
@@ -172,54 +103,158 @@ h2.sec { color: #1db954; font-size: 1.1rem; margin: 20px 0 10px; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="core.js"></script>
 <script>
 const noAuth = document.getElementById('no-auth');
 const panel = document.getElementById('panel-artista');
 const msgSubir = document.getElementById('msg-subir');
 const selectGenero = document.getElementById('genero');
+const btnSubir = document.getElementById('btn-subir');
 
 GENEROS.forEach(g => {
   const o = document.createElement('option');
-  o.value = g; o.textContent = g;
+  o.value = g;
+  o.textContent = g;
   selectGenero.appendChild(o);
 });
 
 let usuarioId = null;
 let perfil = null;
 
-function subirConProgreso(url, formData, onProgress) {
+// ===== SUBIR CON PROGRESO Y REINTENTOS =====
+function subirConProgreso(url, formData, onProgress, maxReintentos = 3) {
   return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', url);
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-    };
-    xhr.onload = () => {
-      try {
-        const resp = JSON.parse(xhr.responseText);
-        if (xhr.status >= 200 && xhr.status < 300) resolve(resp);
-        else reject(new Error(resp.error?.message || 'Error en la subida'));
-      } catch (err) { reject(err); }
-    };
-    xhr.onerror = () => reject(new Error('Error de red'));
-    xhr.send(formData);
+    let intento = 0;
+
+    function intentar() {
+      intento++;
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url);
+      xhr.timeout = 120000;
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+      };
+
+      xhr.onload = () => {
+        try {
+          const r = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300) resolve(r);
+          else reject(new Error(r.error?.message || 'Error en la subida'));
+        } catch (e) {
+          reject(e);
+        }
+      };
+
+      xhr.onerror = () => {
+        if (intento < maxReintentos) {
+          toast(`Reintentando subida (${intento}/${maxReintentos})...`);
+          setTimeout(intentar, 2000);
+        } else {
+          reject(new Error('Error de red tras varios intentos. Usa un MP3 más ligero.'));
+        }
+      };
+
+      xhr.ontimeout = () => {
+        if (intento < maxReintentos) {
+          setTimeout(intentar, 2000);
+        } else {
+          reject(new Error('Tiempo agotado. Prueba con mejor conexión.'));
+        }
+      };
+
+      xhr.send(formData);
+    }
+
+    intentar();
   });
 }
 
 async function init() {
+  initTema();
+
   const { data: { session } } = await window.supabaseClient.auth.getSession();
-  if (!session) { noAuth.style.display = 'block'; return; }
+  if (!session) {
+    noAuth.style.display = 'block';
+    return;
+  }
 
   usuarioId = session.user.id;
+  localStorage.setItem('sp_user_id', usuarioId);
+
   const { data: p } = await window.supabaseClient
     .from('perfiles').select('*').eq('id', usuarioId).single();
   perfil = p;
 
   noAuth.style.display = 'none';
   panel.style.display = 'block';
-  document.getElementById('saludo-artista').textContent = `Hola, ${perfil?.nombre_artista || 'Artista'} 👋`;
+
+  document.getElementById('saludo-artista').innerHTML =
+    `Hola, ${escapeHtml(perfil?.nombre_artista || 'Artista')} ${perfil?.verificado ? '<span class="verified">✔</span>' : ''}`;
+  document.getElementById('mi-foto').src = perfil?.foto_url || 'icono.png';
+  document.getElementById('bio-input').value = perfil?.bio || '';
+  document.getElementById('ig-input').value = perfil?.instagram || '';
+  document.getElementById('tt-input').value = perfil?.tiktok || '';
   document.getElementById('nombre-artista-cancion').value = perfil?.nombre_artista || '';
-  cargarMisCanciones();
+  document.getElementById('link-referido').value = `${location.origin}/registro.html?ref=${usuarioId}`;
+
+  document.getElementById('btn-copiar-ref').onclick = async () => {
+    const link = document.getElementById('link-referido').value;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast('Enlace copiado 📋');
+    } catch (e) {
+      document.getElementById('link-referido').select();
+      document.execCommand('copy');
+      toast('Enlace copiado 📋');
+    }
+  };
+
+  document.getElementById('btn-guardar-perfil').onclick = guardarPerfil;
+  document.getElementById('btn-salir').onclick = async (e) => {
+    e.preventDefault();
+    await window.supabaseClient.auth.signOut();
+    location.href = 'index.html';
+  };
+
+  await cargarMisCanciones();
+}
+
+async function guardarPerfil() {
+  toast('Guardando perfil...');
+  let fotoUrl = perfil?.foto_url || null;
+  const file = document.getElementById('foto-input').files[0];
+
+  if (file) {
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('upload_preset', CLOUDINARY_PRESET);
+      const r = await fetch(CLOUDINARY_PORTADA_URL, { method: 'POST', body: fd });
+      const j = await r.json();
+      if (j.secure_url) fotoUrl = j.secure_url;
+    } catch (e) {
+      toast('Error subiendo foto', 'error');
+    }
+  }
+
+  const { error } = await window.supabaseClient.from('perfiles').update({
+    foto_url: fotoUrl,
+    bio: document.getElementById('bio-input').value.trim() || null,
+    instagram: document.getElementById('ig-input').value.trim().replace('@','') || null,
+    tiktok: document.getElementById('tt-input').value.trim().replace('@','') || null
+  }).eq('id', usuarioId);
+
+  if (error) {
+    toast('Error guardando: ' + error.message, 'error');
+    return;
+  }
+
+  const { data: p } = await window.supabaseClient
+    .from('perfiles').select('*').eq('id', usuarioId).single();
+  perfil = p;
+  document.getElementById('mi-foto').src = perfil.foto_url || 'icono.png';
+  toast('Perfil actualizado ✅');
 }
 
 async function cargarMisCanciones() {
@@ -229,44 +264,93 @@ async function cargarMisCanciones() {
     .order('creado_en', { ascending: false });
 
   const canciones = data || [];
-  const cont = document.getElementById('mis-canciones');
-  cont.innerHTML = '';
-  if (!canciones.length) cont.innerHTML = '<p style="color:#aaa;">Aún no has subido canciones.</p>';
 
-  const { data: todosLikes } = await window.supabaseClient.from('likes').select('cancion_id');
-  const likesPorCancion = {};
-  (todosLikes || []).forEach(l => {
-    likesPorCancion[l.cancion_id] = (likesPorCancion[l.cancion_id] || 0) + 1;
+  // 1) Gráfico de reproducciones
+  const contG = document.getElementById('grafico-canciones');
+  contG.innerHTML = '';
+  if (!canciones.length) {
+    contG.innerHTML = '<p style="color:var(--muted);">Aún no hay canciones para mostrar estadísticas.</p>';
+  } else {
+    const maxRepro = Math.max(1, ...canciones.map(c => c.reproducciones || 0));
+    canciones.forEach(c => {
+      const pct = Math.round(((c.reproducciones || 0) / maxRepro) * 100);
+      const div = document.createElement('div');
+      div.className = 'cancion';
+      div.innerHTML = `
+        <img src="${c.portada_url || 'icono.png'}" alt="">
+        <div class="info">
+          <strong>${escapeHtml(c.titulo)}</strong>
+          <div class="stats">👁 ${c.reproducciones || 0} total · 🔥 ${c.vistas_semana || 0} esta semana</div>
+          <div class="grafico-barra"><div class="grafico-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+      contG.appendChild(div);
+    });
+  }
+
+  // 2) Origen de oyentes
+  const { data: logs } = await window.supabaseClient
+    .from('reproducciones_log').select('origen')
+    .eq('artista_id', usuarioId);
+
+  const origenes = {};
+  (logs || []).forEach(l => {
+    const o = l.origen || 'directo';
+    origenes[o] = (origenes[o] || 0) + 1;
   });
 
+  const contO = document.getElementById('origen-oyentes');
+  const entries = Object.entries(origenes).sort((a, b) => b[1] - a[1]);
+  contO.innerHTML = entries.length
+    ? entries.map(([o, n]) =>
+        `<div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+           <span>🌐 ${escapeHtml(o)}</span><strong>${n}</strong>
+         </div>`
+      ).join('')
+    : 'Aún no hay datos de origen.';
+
+  // 3) Lista de mis canciones
+  const { data: likes } = await window.supabaseClient
+    .from('likes').select('cancion_id');
+
+  const likesCount = {};
+  (likes || []).forEach(l => {
+    likesCount[l.cancion_id] = (likesCount[l.cancion_id] || 0) + 1;
+  });
+
+  const cont = document.getElementById('mis-canciones');
+  cont.innerHTML = '';
   let mbUsados = 0;
+
+  if (!canciones.length) {
+    cont.innerHTML = '<p style="color:var(--muted);">Aún no has subido canciones.</p>';
+  }
+
   canciones.forEach(c => {
     mbUsados += Number(c.archivo_mb || 0);
-    const numLikes = likesPorCancion[c.id] || 0;
     const div = document.createElement('div');
     div.className = 'cancion';
     div.innerHTML = `
-      <img class="portada" src="${c.portada_url || 'icono.png'}">
+      <img src="${c.portada_url || 'icono.png'}" alt="">
       <div class="info">
-        <strong>${c.titulo}</strong>
-        <div style="color:#888;font-size:.8rem;">${c.compositor ? 'Comp: ' + c.compositor : 'Sin compositor'}</div>
+        <strong>${escapeHtml(c.titulo)} ${!c.aprobada ? '<span class="badge top">Pendiente</span>' : ''}</strong>
         <div class="meta">
-          <span class="genero">${c.genero}</span>
-          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes} · 💾 ${Number(c.archivo_mb).toFixed(1)} MB</span>
+          <span class="genero">${c.genero || 'Otro'}</span>
+          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${likesCount[c.id] || 0} · 💾 ${Number(c.archivo_mb).toFixed(1)} MB</span>
         </div>
       </div>
     `;
     cont.appendChild(div);
   });
 
-  const extra = perfil?.espacio_extra_mb || 0;
-  const limiteTotal = LIMITE_GRATIS_MB + extra;
+  // 4) Espacio usado
+  const limiteTotal = LIMITE_GRATIS_MB + (perfil?.espacio_extra_mb || 0);
   document.getElementById('espacio-info').textContent =
     `Has usado ${mbUsados.toFixed(2)} MB de ${limiteTotal} MB.`;
 
   if (mbUsados >= limiteTotal) renderTienda();
   else document.getElementById('tienda').innerHTML =
-    '<p style="color:#aaa;">Aún tienes espacio disponible.</p>';
+    '<p style="color:var(--muted);">Aún tienes espacio disponible. También puedes comprar un pack para promocionarte.</p>';
 }
 
 function renderTienda() {
@@ -281,11 +365,11 @@ function renderTienda() {
     const div = document.createElement('div');
     div.className = 'pack';
     div.innerHTML = `
-      <div class="pack-info">
-        <strong>${p.nombre} (+${p.mb} MB)</strong>
-        <small>${p.precio} · ${p.promo}</small>
+      <div>
+        <strong>${p.nombre} (+${p.mb} MB)</strong><br>
+        <small style="color:var(--muted);">${p.precio} · ${p.promo}</small>
       </div>
-      <a href="https://wa.me/${WHATSAPP_NUMERO}?text=Hola,%20quiero%20comprar%20el%20${encodeURIComponent(p.nombre)}" target="_blank">Comprar</a>
+      <a href="https://wa.me/${WHATSAPP_NUMERO}?text=Hola,%20quiero%20el%20${encodeURIComponent(p.nombre)}" target="_blank">Comprar</a>
     `;
     cont.appendChild(div);
   });
@@ -293,8 +377,9 @@ function renderTienda() {
 
 document.getElementById('form-subir').onsubmit = async (e) => {
   e.preventDefault();
+  btnSubir.disabled = true;
   msgSubir.className = 'msg';
-  msgSubir.textContent = 'Subiendo...';
+  msgSubir.textContent = 'Comprobando espacio...';
 
   const archivo = document.getElementById('archivo').files[0];
   const portada = document.getElementById('portada').files[0];
@@ -302,39 +387,43 @@ document.getElementById('form-subir').onsubmit = async (e) => {
 
   const { data: misCanciones } = await window.supabaseClient
     .from('canciones').select('archivo_mb').eq('artista_id', usuarioId);
+
   const usado = (misCanciones || []).reduce((s, c) => s + Number(c.archivo_mb || 0), 0);
   const limite = LIMITE_GRATIS_MB + (perfil?.espacio_extra_mb || 0);
+
   if (usado + mb > limite) {
     msgSubir.className = 'msg error';
-    msgSubir.textContent = `Te pasas del límite (${limite} MB). Compra un pack abajo.`;
+    msgSubir.textContent = `Límite alcanzado (${limite} MB). Compra un pack.`;
     renderTienda();
+    btnSubir.disabled = false;
     return;
   }
 
   try {
-    // Subir portada
-    msgSubir.className = 'msg';
+    // 1) Subir portada
     msgSubir.innerHTML = 'Subiendo portada... <div class="barra"><div id="barra-portada" class="barra-fill"></div></div>';
     const fdImg = new FormData();
     fdImg.append('file', portada);
     fdImg.append('upload_preset', CLOUDINARY_PRESET);
     const jImg = await subirConProgreso(CLOUDINARY_PORTADA_URL, fdImg, pct => {
-      document.getElementById('barra-portada').style.width = pct + '%';
+      const b = document.getElementById('barra-portada');
+      if (b) b.style.width = pct + '%';
     });
     if (!jImg.secure_url) throw new Error('Error subiendo portada');
 
-    // Subir audio
+    // 2) Subir audio
     msgSubir.innerHTML = 'Subiendo audio... <div class="barra"><div id="barra-audio" class="barra-fill"></div></div>';
     const fdAudio = new FormData();
     fdAudio.append('file', archivo);
     fdAudio.append('upload_preset', CLOUDINARY_PRESET);
     const jAudio = await subirConProgreso(CLOUDINARY_MUSICA_URL, fdAudio, pct => {
-      document.getElementById('barra-audio').style.width = pct + '%';
+      const b = document.getElementById('barra-audio');
+      if (b) b.style.width = pct + '%';
     });
     if (!jAudio.secure_url) throw new Error('Error subiendo audio');
 
-    // Guardar en Supabase
-    msgSubir.innerHTML = 'Guardando datos...';
+    // 3) Guardar en Supabase
+    msgSubir.textContent = 'Guardando datos...';
     const { error } = await window.supabaseClient.from('canciones').insert({
       artista_id: usuarioId,
       titulo: document.getElementById('titulo').value,
@@ -344,25 +433,24 @@ document.getElementById('form-subir').onsubmit = async (e) => {
       audio_url: jAudio.secure_url,
       archivo_mb: mb,
       compositor: document.getElementById('compositor').value || null,
-      permitir_descarga: document.getElementById('permitir').checked
+      permitir_descarga: document.getElementById('permitir').checked,
+      aprobada: true
     });
     if (error) throw error;
 
     msgSubir.className = 'msg ok';
     msgSubir.textContent = '¡Canción subida! 🎉';
+    toast('¡Canción subida! 🎉');
     document.getElementById('form-subir').reset();
     document.getElementById('nombre-artista-cancion').value = perfil?.nombre_artista || '';
-    cargarMisCanciones();
+    await cargarMisCanciones();
   } catch (err) {
     msgSubir.className = 'msg error';
     msgSubir.textContent = err.message;
+    toast(err.message, 'error');
+  } finally {
+    btnSubir.disabled = false;
   }
-};
-
-document.getElementById('btn-salir').onclick = async (e) => {
-  e.preventDefault();
-  await window.supabaseClient.auth.signOut();
-  window.location.href = 'index.html';
 };
 
 init();
