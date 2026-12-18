@@ -5,85 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Artista - SonoraPlay</title>
 <link rel="icon" type="image/png" href="icono.png">
-<style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: system-ui, -apple-system, sans-serif;
-  background: #121212; color: #fff;
-  padding-bottom: 40px;
-}
-.navbar { background: #181818; padding: 10px 15px; border-bottom: 1px solid #2a2a2a; }
-.navbar-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.navbar-top img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
-.navbar-top h1 { font-size: 1.3rem; color: #1db954; }
-.navbar-links { display: flex; gap: 6px; overflow-x: auto; }
-.navbar-links a {
-  color: #ccc; text-decoration: none; font-size: .85rem;
-  padding: 6px 12px; border-radius: 15px; white-space: nowrap;
-  background: #2a2a2a;
-}
-.player-top {
-  background: #181818; border-bottom: 1px solid #2a2a2a;
-  display: flex; align-items: center; gap: 10px;
-  padding: 10px 15px;
-}
-.player-top .p-img {
-  width: 48px; height: 48px; border-radius: 8px;
-  object-fit: cover; background: #2a2a2a; flex-shrink: 0;
-}
-.player-top .p-img.vacio { display: none; }
-.player-top .p-info { flex: 1; min-width: 0; }
-.player-top .p-info strong {
-  display: block; font-size: .9rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.player-top .p-info small { color: #aaa; font-size: .75rem; }
-.player-top audio { width: 140px; height: 34px; }
-@media (max-width: 480px) { .player-top audio { width: 105px; } }
-
-main { padding: 15px; max-width: 900px; margin: 0 auto; }
-.panel-header {
-  background: linear-gradient(135deg, #1db954, #0d6e33);
-  border-radius: 14px; padding: 20px; margin-bottom: 20px;
-}
-.panel-header h2 { margin: 0; color: #fff; }
-.panel-header p { margin: 5px 0 0; color: #e0ffe0; font-size: .9rem; }
-h2.sec { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
-.cancion {
-  background: #1e1e1e; border-radius: 12px;
-  padding: 12px; margin-bottom: 10px;
-  display: flex; gap: 12px; align-items: center;
-}
-.cancion .portada {
-  width: 60px; height: 60px; border-radius: 8px;
-  object-fit: cover; flex-shrink: 0; background: #333;
-}
-.cancion .info { flex: 1; min-width: 0; }
-.cancion .info strong {
-  display: block; font-size: .95rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.cancion .info .artista { color: #bbb; font-size: .85rem; }
-.cancion .info .meta {
-  display: flex; gap: 6px; align-items: center;
-  margin-top: 4px; flex-wrap: wrap;
-}
-.cancion .info .genero {
-  background: #1db954; color: #000;
-  padding: 2px 8px; border-radius: 10px;
-  font-size: .7rem; font-weight: bold;
-}
-.cancion .info .stats { color: #aaa; font-size: .75rem; }
-.cancion .acciones { display: flex; gap: 6px; flex-shrink: 0; }
-.cancion .acciones button, .cancion .acciones a {
-  background: #1db954; color: #fff; border: none;
-  width: 38px; height: 38px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  text-decoration: none; cursor: pointer; font-size: 1rem;
-}
-.cancion .acciones a { background: #333; }
-.cancion .acciones .like-btn.liked { background: #e91e63; }
-</style>
+<link rel="stylesheet" href="core.css">
 </head>
 <body>
 
@@ -91,158 +13,292 @@ h2.sec { color: #1db954; font-size: 1.1rem; margin: 15px 0 10px; }
   <div class="navbar-top">
     <img src="icono.png" alt="SonoraPlay">
     <h1>SonoraPlay</h1>
+    <button id="btn-tema" class="btn-tema">☀️</button>
   </div>
   <div class="navbar-links">
     <a href="index.html">Inicio</a>
-    <a href="index.html#artistas">Artistas</a>
-    <a href="index.html#playlists">Playlists</a>
-    <a href="index.html#top">Top</a>
+    <a href="artista.html" class="activo">Artistas</a>
     <a href="panel.html">Subir</a>
-    <a href="#" id="nav-login">Login</a>
+    <a href="registro.html">Login</a>
   </div>
 </nav>
 
-<div class="player-top">
-  <img id="p-img" class="p-img vacio" src="" alt="">
-  <div class="p-info">
-    <strong id="p-titulo">Nada reproduciendo</strong>
-    <small id="p-artista"></small>
+<!-- REPRODUCTOR GLOBAL -->
+<div class="player-box">
+  <div class="player-row">
+    <img id="p-img" src="icono.png" alt="">
+    <div class="p-info">
+      <strong id="p-titulo">Nada reproduciendo</strong>
+      <small id="p-artista"></small>
+    </div>
+    <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
   </div>
-  <audio id="audio" controls></audio>
+  <div class="p-controls">
+    <button id="btn-play-global">▶</button>
+    <span class="p-time" id="time-cur">0:00</span>
+    <input type="range" id="seek-global" min="0" max="100" value="0">
+    <span class="p-time" id="time-dur">0:00</span>
+    <button id="btn-shuffle" title="Aleatorio">🔀</button>
+    <button id="btn-repeat" title="Repetir">🔁</button>
+  </div>
+  <audio id="audio-global"></audio>
 </div>
 
 <main>
-  <div class="panel-header">
-    <h2 id="nombre-artista">Cargando...</h2>
-    <p id="info-artista"></p>
+  <div class="perfil-hero" id="perfil-hero">
+    <img id="artista-foto" src="icono.png" alt="">
+    <div style="flex:1;min-width:0;">
+      <h2 id="nombre-artista">Cargando...</h2>
+      <p id="artista-bio"></p>
+      <p id="artista-redes" style="margin-top:6px;"></p>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-seguir" style="background:#fff;color:#000;border:none;padding:6px 14px;border-radius:20px;font-weight:bold;cursor:pointer;">➕ Seguir</button>
+        <button id="btn-compartir-artista" style="background:rgba(0,0,0,.35);color:#fff;border:none;padding:6px 14px;border-radius:20px;cursor:pointer;">📤 Compartir</button>
+      </div>
+    </div>
   </div>
-  <h2 class="sec">Canciones del artista</h2>
+
+  <h2 class="sec">🎵 Canciones del artista</h2>
   <div id="lista-canciones"></div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="core.js"></script>
 <script>
-const lista = document.getElementById('lista-canciones');
-const audio = document.getElementById('audio');
-const pImg = document.getElementById('p-img');
-const pTitulo = document.getElementById('p-titulo');
-const pArtista = document.getElementById('p-artista');
-
-let usuarioActual = null;
-let artistaId = null;
+let artistaId = null, artistaPerfil = null, cancionesArt = [], likesMap = {}, dispositivo = getDeviceId();
 
 async function init() {
-  const { data: { session } } = await window.supabaseClient.auth.getSession();
-  usuarioActual = session?.user || null;
+  initTema();
+  SP.init();
 
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(location.search);
   artistaId = params.get('id');
+  SP.origen = 'perfil_artista';
+
   if (!artistaId) {
     document.getElementById('nombre-artista').textContent = 'Artista no especificado';
+    document.getElementById('perfil-hero').style.display = 'none';
     return;
   }
-  await cargarPerfil();
-  await cargarCanciones();
-}
 
-async function cargarPerfil() {
   const { data: p } = await window.supabaseClient
     .from('perfiles').select('*').eq('id', artistaId).single();
+  artistaPerfil = p;
+  renderPerfil();
+
+  await cargarSeguidores();
+  await cargarCanciones();
+
+  const cId = params.get('cancion');
+  if (cId) {
+    const c = cancionesArt.find(x => x.id === cId);
+    if (c) SP.play(c, cancionesArt);
+  }
+}
+
+function renderPerfil() {
+  const p = artistaPerfil;
   if (!p) return;
-  document.getElementById('nombre-artista').textContent = p.nombre_artista || 'Artista';
-  document.getElementById('info-artista').textContent = p.insignia ? `⭐ ${p.insignia}` : 'Artista de SonoraPlay';
+  document.getElementById('artista-foto').src = p.foto_url || 'icono.png';
+  document.getElementById('nombre-artista').innerHTML = `
+    ${escapeHtml(p.nombre_artista)}
+    ${p.verificado ? '<span class="verified">✔</span>' : ''}
+    ${p.insignia ? `<span class="badge vip">${escapeHtml(p.insignia)}</span>` : ''}
+    ${p.promocionado ? '<span class="badge top">⭐ Destacado</span>' : ''}
+  `;
+  document.getElementById('artista-bio').textContent = p.bio || 'Artista en SonoraPlay';
+
+  let redes = '';
+  if (p.instagram) {
+    redes += `<a href="https://instagram.com/${encodeURIComponent(p.instagram.replace('@',''))}" target="_blank" style="color:#fff;margin-right:10px;">📷 @${escapeHtml(p.instagram.replace('@',''))}</a>`;
+  }
+  if (p.tiktok) {
+    redes += `<a href="https://tiktok.com/@${encodeURIComponent(p.tiktok.replace('@',''))}" target="_blank" style="color:#fff;">🎵 @${escapeHtml(p.tiktok.replace('@',''))}</a>`;
+  }
+  document.getElementById('artista-redes').innerHTML = redes;
+
   document.title = `${p.nombre_artista} - SonoraPlay`;
+
+  document.getElementById('btn-compartir-artista').onclick = () => compartir(
+    p.nombre_artista,
+    `Mira el perfil de ${p.nombre_artista} en SonoraPlay:`,
+    `${location.origin}/artista.html?id=${p.id}`
+  );
+}
+
+async function cargarSeguidores() {
+  const { data: segs } = await window.supabaseClient
+    .from('seguidores').select('device_id').eq('artista_id', artistaId);
+
+  const total = (segs || []).length;
+  const siguiendo = (segs || []).some(s => s.device_id === dispositivo);
+  const btn = document.getElementById('btn-seguir');
+
+  btn.textContent = siguiendo ? `✅ Siguiendo (${total})` : `➕ Seguir (${total})`;
+
+  btn.onclick = async () => {
+    if (siguiendo) {
+      await window.supabaseClient.from('seguidores')
+        .delete().eq('artista_id', artistaId).eq('device_id', dispositivo);
+      toast('Dejaste de seguir');
+    } else {
+      await window.supabaseClient.from('seguidores')
+        .insert({ artista_id: artistaId, device_id: dispositivo });
+      toast('Ahora sigues a este artista');
+    }
+    await cargarSeguidores();
+  };
 }
 
 async function cargarCanciones() {
   const { data } = await window.supabaseClient
     .from('canciones')
-    .select('*, perfiles(nombre_artista)')
+    .select('*, perfiles(nombre_artista, verificado, insignia)')
     .eq('artista_id', artistaId)
+    .eq('aprobada', true)
     .order('creado_en', { ascending: false });
-  await renderCanciones(data || []);
+
+  cancionesArt = data || [];
+
+  const { data: likes } = await window.supabaseClient.from('likes').select('*');
+  likesMap = {};
+  (likes || []).forEach(l => {
+    if (!likesMap[l.cancion_id]) likesMap[l.cancion_id] = [];
+    likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
+  });
+
+  renderCanciones();
 }
 
-async function renderCanciones(canciones) {
-  lista.innerHTML = '';
-  if (!canciones.length) {
-    lista.innerHTML = '<p style="color:#aaa;text-align:center;padding:20px;">Este artista aún no tiene canciones.</p>';
+function renderCanciones() {
+  const cont = document.getElementById('lista-canciones');
+  cont.innerHTML = '';
+
+  if (!cancionesArt.length) {
+    cont.innerHTML = '<p style="color:var(--muted);text-align:center;">Este artista aún no tiene canciones.</p>';
     return;
   }
 
-  const { data: todosLikes } = await window.supabaseClient
-    .from('likes').select('cancion_id, usuario_id');
-  const likesPorCancion = {};
-  (todosLikes || []).forEach(l => {
-    if (!likesPorCancion[l.cancion_id]) likesPorCancion[l.cancion_id] = [];
-    likesPorCancion[l.cancion_id].push(l.usuario_id);
-  });
+  cancionesArt.forEach(c => {
+    const likesArr = likesMap[c.id] || [];
+    const numLikes = likesArr.length;
+    const dioLike = likesArr.includes(dispositivo) || likesArr.includes(localStorage.getItem('sp_user_id'));
 
-  canciones.forEach(c => {
-    const likes = likesPorCancion[c.id] || [];
-    const numLikes = likes.length;
-    const dioLike = usuarioActual && likes.includes(usuarioActual.id);
     const div = document.createElement('div');
     div.className = 'cancion';
     div.innerHTML = `
-      <img class="portada" src="${c.portada_url || 'icono.png'}" alt="">
+      <img src="${c.portada_url || 'icono.png'}" alt="">
       <div class="info">
-        <strong>${c.titulo}</strong>
-        <div class="artista">${c.perfiles?.nombre_artista || 'Artista'}</div>
-        ${c.compositor ? `<div style="color:#888;font-size:.75rem;">Comp: ${c.compositor}</div>` : ''}
+        <strong>${escapeHtml(c.titulo)}</strong>
+        <div class="artista">${escapeHtml(artistaPerfil?.nombre_artista || '')}</div>
+        ${c.compositor ? `<div style="color:var(--muted);font-size:.74rem;">Comp: ${escapeHtml(c.compositor)}</div>` : ''}
         <div class="meta">
           <span class="genero">${c.genero || 'Otro'}</span>
-          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes}</span>
+          <span class="stats">👁 <span class="num-repro" data-n="${c.reproducciones || 0}">${c.reproducciones || 0}</span> · ❤ ${numLikes}</span>
         </div>
       </div>
       <div class="acciones">
-        <button class="like-btn ${dioLike ? 'liked' : ''}" data-like="${c.id}">${dioLike ? '❤' : '🤍'}</button>
-        <button data-play="${c.id}">▶</button>
-        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${c.titulo}.mp3">⬇</a>` : ''}
+        <button class="like-btn ${dioLike ? 'liked' : ''}">${dioLike ? '❤' : '🤍'}</button>
+        <button class="play-btn">▶</button>
+        <button class="comment-btn" title="Comentarios">💬</button>
+        <button class="share-btn" title="Compartir">📤</button>
+        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${escapeHtml(c.titulo)}.mp3">⬇</a>` : ''}
       </div>
     `;
-    lista.appendChild(div);
+
+    div.querySelector('.play-btn').onclick = () => SP.play(c, cancionesArt);
+    div.querySelector('.share-btn').onclick = () => compartir(
+      c.titulo,
+      `Escucha "${c.titulo}" de ${artistaPerfil?.nombre_artista}:`,
+      `${location.origin}/artista.html?id=${artistaId}&cancion=${c.id}`
+    );
+
+    div.querySelector('.like-btn').onclick = async (e) => {
+      const btn = e.currentTarget;
+      const { data: { session } } = await window.supabaseClient.auth.getSession();
+      const uid = session?.user?.id || null;
+
+      if (btn.classList.contains('liked')) {
+        let q = window.supabaseClient.from('likes').delete().eq('cancion_id', c.id);
+        q = uid ? q.eq('usuario_id', uid) : q.eq('device_id', dispositivo);
+        await q;
+      } else {
+        await window.supabaseClient.from('likes').insert({
+          cancion_id: c.id,
+          usuario_id: uid,
+          device_id: dispositivo
+        });
+      }
+      await cargarCanciones();
+      toast('Like actualizado');
+    };
+
+    div.querySelector('.comment-btn').onclick = () => abrirComentarios(c);
+    cont.appendChild(div);
   });
 
-  lista.querySelectorAll('button[data-play]').forEach(btn => {
-    btn.onclick = () => reproducir(canciones.find(c => c.id === btn.dataset.play));
-  });
-  lista.querySelectorAll('button[data-like]').forEach(btn => {
-    btn.onclick = () => toggleLike(btn.dataset.like, btn);
-  });
+  document.querySelectorAll('.num-repro').forEach(el => animarNumero(el, parseInt(el.dataset.n)));
 }
 
-async function toggleLike(cancionId, btn) {
-  if (!usuarioActual) { alert('Inicia sesión para dar like'); return; }
-  const yaLike = btn.classList.contains('liked');
-  if (yaLike) {
-    await window.supabaseClient.from('likes')
-      .delete().eq('cancion_id', cancionId).eq('usuario_id', usuarioActual.id);
-  } else {
-    await window.supabaseClient.from('likes')
-      .insert({ cancion_id: cancionId, usuario_id: usuarioActual.id });
+// ===== COMENTARIOS =====
+async function abrirComentarios(cancion) {
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99999;display:flex;align-items:flex-end;';
+  modal.innerHTML = `
+    <div style="background:var(--bg2);color:var(--text);width:100%;max-height:75vh;border-radius:18px 18px 0 0;padding:18px;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>💬 Comentarios · ${escapeHtml(cancion.titulo)}</strong>
+        <button id="cerrar-com" style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div id="lista-com" style="margin-bottom:12px;">Cargando...</div>
+      <input id="com-nombre" placeholder="Tu nombre" style="width:100%;padding:10px;border-radius:8px;border:none;background:var(--input);color:var(--text);margin-bottom:6px;">
+      <input id="com-texto" placeholder="Escribe un comentario..." style="width:100%;padding:10px;border-radius:8px;border:none;background:var(--input);color:var(--text);margin-bottom:8px;">
+      <button id="enviar-com" class="btn" style="margin-top:0;">Enviar comentario</button>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  async function cargar() {
+    const { data } = await window.supabaseClient
+      .from('comentarios').select('*')
+      .eq('cancion_id', cancion.id)
+      .order('creado_en', { ascending: false });
+
+    const cont = modal.querySelector('#lista-com');
+    cont.innerHTML = '';
+    if (!data || !data.length) {
+      cont.innerHTML = '<p style="color:var(--muted);">Sé el primero en comentar.</p>';
+      return;
+    }
+    data.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'comentario';
+      d.innerHTML = `<strong>${escapeHtml(c.autor_nombre)}</strong><br>${escapeHtml(c.texto)}<small>${new Date(c.creado_en).toLocaleString()}</small>`;
+      cont.appendChild(d);
+    });
   }
-  await cargarCanciones();
-}
 
-async function reproducir(c) {
-  if (!c) return;
-  audio.src = c.audio_url;
-  audio.play();
-  if (c.portada_url) {
-    pImg.src = c.portada_url;
-    pImg.classList.remove('vacio');
-  }
-  pTitulo.textContent = c.titulo;
-  pArtista.textContent = c.perfiles?.nombre_artista || 'Artista';
-  await window.supabaseClient.rpc('sumar_reproduccion', { cancion: c.id });
-}
+  await cargar();
 
-document.getElementById('nav-login').onclick = (e) => {
-  e.preventDefault();
-  window.location.href = 'registro.html';
-};
+  modal.querySelector('#cerrar-com').onclick = () => modal.remove();
+  modal.querySelector('#enviar-com').onclick = async () => {
+    const nombre = modal.querySelector('#com-nombre').value.trim() || 'Oyente';
+    const texto = modal.querySelector('#com-texto').value.trim();
+    if (!texto) return toast('Escribe algo', 'error');
+
+    await window.supabaseClient.from('comentarios').insert({
+      cancion_id: cancion.id,
+      autor_nombre: nombre,
+      texto,
+      device_id: dispositivo
+    });
+
+    modal.querySelector('#com-texto').value = '';
+    toast('Comentario enviado');
+    await cargar();
+  };
+}
 
 init();
 </script>
