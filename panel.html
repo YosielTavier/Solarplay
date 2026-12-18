@@ -6,6 +6,20 @@
 <title>Panel de Artista - SonoraPlay</title>
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="core.css">
+<style>
+#modal-tienda { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 99999; display: none; align-items: flex-end; }
+#modal-tienda .box { background: var(--bg2); width: 100%; max-height: 88vh; border-radius: 18px 18px 0 0; padding: 18px; overflow-y: auto; }
+.tienda-tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+.tienda-tabs button { flex: 1; padding: 10px; border-radius: 10px; border: none; background: var(--input); color: var(--muted); font-weight: bold; cursor: pointer; font-size: .85rem; }
+.tienda-tabs button.activo { background: var(--accent); color: #000; }
+.pack-oferta { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 10px; border-left: 4px solid var(--accent); }
+.pack-oferta.promo { border-left-color: #e67e22; }
+.pack-oferta.anunciante { border-left-color: #3498db; }
+.pack-oferta strong { display: block; font-size: .95rem; }
+.pack-oferta .precios { margin: 6px 0; font-weight: bold; color: var(--accent); font-size: .9rem; }
+.pack-oferta small { color: var(--muted); display: block; margin-bottom: 10px; font-size: .8rem; }
+.pack-oferta a { display: inline-block; background: #25D366; color: #fff; padding: 8px 14px; border-radius: 20px; text-decoration: none; font-size: .8rem; font-weight: bold; }
+</style>
 </head>
 <body>
 
@@ -36,6 +50,9 @@
         <p>Panel de Artista · SonoraPlay</p>
       </div>
     </div>
+
+    <!-- Botón principal de la tienda -->
+    <button class="btn" style="margin-bottom:20px;" onclick="abrirTienda()">🛒 Tienda SonoraPlay</button>
 
     <!-- Perfil profesional -->
     <h2 class="sec">👤 Mi perfil de artista</h2>
@@ -83,7 +100,7 @@
       </form>
     </div>
 
-    <!-- Estadísticas y gráficos -->
+    <!-- Estadísticas -->
     <h2 class="sec">📊 Estadísticas de mis canciones</h2>
     <div id="grafico-canciones"></div>
 
@@ -95,11 +112,35 @@
 
     <h2 class="sec">💾 Espacio usado</h2>
     <div id="espacio-info" style="color:var(--muted);margin-bottom:18px;"></div>
-
-    <h2 class="sec">🛒 Tienda de packs</h2>
-    <div id="tienda"></div>
   </div>
 </main>
+
+<!-- MODAL DE LA TIENDA -->
+<div id="modal-tienda">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong style="font-size:1.1rem;color:var(--accent);">🛒 Tienda SonoraPlay</strong>
+      <button onclick="cerrarTienda()" style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+
+    <div class="tienda-tabs">
+      <button id="tab-btn-artistas" class="activo" onclick="cambiarTabTienda('artistas')">🎤 Para Artistas</button>
+      <button id="tab-btn-anunciantes" onclick="cambiarTabTienda('anunciantes')">📢 Para Anunciantes</button>
+    </div>
+
+    <div id="tienda-contenido-artistas">
+      <h3 style="color:var(--accent);margin:12px 0 8px;">💾 Packs de Espacio</h3>
+      <div id="tienda-espacio"></div>
+      <h3 style="color:#e67e22;margin:18px 0 8px;">🔥 Promociones y Destacados</h3>
+      <div id="tienda-promociones"></div>
+    </div>
+
+    <div id="tienda-contenido-anunciantes" style="display:none;">
+      <h3 style="color:#3498db;margin:12px 0 8px;">📢 Publicidad y Diseño Gráfico</h3>
+      <div id="tienda-anunciantes"></div>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -120,64 +161,44 @@ GENEROS.forEach(g => {
 
 let usuarioId = null;
 let perfil = null;
+let packsCache = [];
 
-// ===== SUBIR CON PROGRESO Y REINTENTOS =====
 function subirConProgreso(url, formData, onProgress, maxReintentos = 3) {
   return new Promise((resolve, reject) => {
     let intento = 0;
-
     function intentar() {
       intento++;
       const xhr = new XMLHttpRequest();
       xhr.open('POST', url);
       xhr.timeout = 120000;
-
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
       };
-
       xhr.onload = () => {
         try {
           const r = JSON.parse(xhr.responseText);
           if (xhr.status >= 200 && xhr.status < 300) resolve(r);
           else reject(new Error(r.error?.message || 'Error en la subida'));
-        } catch (e) {
-          reject(e);
-        }
+        } catch (e) { reject(e); }
       };
-
       xhr.onerror = () => {
-        if (intento < maxReintentos) {
-          toast(`Reintentando subida (${intento}/${maxReintentos})...`);
-          setTimeout(intentar, 2000);
-        } else {
-          reject(new Error('Error de red tras varios intentos. Usa un MP3 más ligero.'));
-        }
+        if (intento < maxReintentos) setTimeout(intentar, 2000);
+        else reject(new Error('Error de red tras varios intentos. Usa un MP3 más ligero.'));
       };
-
       xhr.ontimeout = () => {
-        if (intento < maxReintentos) {
-          setTimeout(intentar, 2000);
-        } else {
-          reject(new Error('Tiempo agotado. Prueba con mejor conexión.'));
-        }
+        if (intento < maxReintentos) setTimeout(intentar, 2000);
+        else reject(new Error('Tiempo agotado. Prueba con mejor conexión.'));
       };
-
       xhr.send(formData);
     }
-
     intentar();
   });
 }
 
 async function init() {
   initTema();
-
   const { data: { session } } = await window.supabaseClient.auth.getSession();
-  if (!session) {
-    noAuth.style.display = 'block';
-    return;
-  }
+  if (!session) { noAuth.style.display = 'block'; return; }
 
   usuarioId = session.user.id;
   localStorage.setItem('sp_user_id', usuarioId);
@@ -190,7 +211,19 @@ async function init() {
   panel.style.display = 'block';
 
   document.getElementById('saludo-artista').innerHTML =
-    `Hola, ${escapeHtml(perfil?.nombre_artista || 'Artista')} ${perfil?.verificado ? '<span class="verified">✔</span>' : ''}`;
+    `Hola, ${escapeHtml(perfil?.nombre_artista || 'Artista')} ${perfil?.verificado ? '<span class="verified">✔</span>' : ''} ${perfil?.rol === 'admin' ? '<span class="badge admin">ADMIN</span>' : ''}`;
+
+  // Si es admin, añadir enlace Admin en el menú
+  if (perfil?.rol === 'admin') {
+    const navLinks = document.querySelector('.navbar-links');
+    if (navLinks && !navLinks.querySelector('a[href="admin.html"]')) {
+      const a = document.createElement('a');
+      a.href = 'admin.html';
+      a.textContent = 'Admin';
+      navLinks.insertBefore(a, document.getElementById('btn-salir'));
+    }
+  }
+
   document.getElementById('mi-foto').src = perfil?.foto_url || 'icono.png';
   document.getElementById('bio-input').value = perfil?.bio || '';
   document.getElementById('ig-input').value = perfil?.instagram || '';
@@ -200,14 +233,8 @@ async function init() {
 
   document.getElementById('btn-copiar-ref').onclick = async () => {
     const link = document.getElementById('link-referido').value;
-    try {
-      await navigator.clipboard.writeText(link);
-      toast('Enlace copiado 📋');
-    } catch (e) {
-      document.getElementById('link-referido').select();
-      document.execCommand('copy');
-      toast('Enlace copiado 📋');
-    }
+    try { await navigator.clipboard.writeText(link); toast('Enlace copiado 📋'); }
+    catch (e) { document.getElementById('link-referido').select(); document.execCommand('copy'); toast('Enlace copiado 📋'); }
   };
 
   document.getElementById('btn-guardar-perfil').onclick = guardarPerfil;
@@ -217,6 +244,7 @@ async function init() {
     location.href = 'index.html';
   };
 
+  await cargarPacks();
   await cargarMisCanciones();
 }
 
@@ -233,9 +261,7 @@ async function guardarPerfil() {
       const r = await fetch(CLOUDINARY_PORTADA_URL, { method: 'POST', body: fd });
       const j = await r.json();
       if (j.secure_url) fotoUrl = j.secure_url;
-    } catch (e) {
-      toast('Error subiendo foto', 'error');
-    }
+    } catch (e) { toast('Error subiendo foto', 'error'); }
   }
 
   const { error } = await window.supabaseClient.from('perfiles').update({
@@ -245,18 +271,64 @@ async function guardarPerfil() {
     tiktok: document.getElementById('tt-input').value.trim().replace('@','') || null
   }).eq('id', usuarioId);
 
-  if (error) {
-    toast('Error guardando: ' + error.message, 'error');
-    return;
-  }
+  if (error) return toast('Error guardando: ' + error.message, 'error');
 
-  const { data: p } = await window.supabaseClient
-    .from('perfiles').select('*').eq('id', usuarioId).single();
+  const { data: p } = await window.supabaseClient.from('perfiles').select('*').eq('id', usuarioId).single();
   perfil = p;
   document.getElementById('mi-foto').src = perfil.foto_url || 'icono.png';
   toast('Perfil actualizado ✅');
 }
 
+// ===== TIENDA =====
+async function cargarPacks() {
+  const { data } = await window.supabaseClient
+    .from('packs').select('*').eq('activo', true).order('precio_cup', { ascending: true });
+  packsCache = data || [];
+  renderTiendaPacks();
+}
+
+function renderTiendaPacks() {
+  const espacio = packsCache.filter(p => p.categoria === 'espacio');
+  const promociones = packsCache.filter(p => p.categoria === 'promocion');
+  const anunciantes = packsCache.filter(p => p.categoria === 'anunciante');
+
+  const htmlPack = (p, clase) => `
+    <div class="pack-oferta ${clase}">
+      <strong>${escapeHtml(p.nombre)}</strong>
+      <div class="precios">
+        ${p.precio_cup ? `${p.precio_cup} CUP` : ''}
+        ${p.precio_usd ? ` · $${p.precio_usd} USD` : ''}
+        ${p.mb > 0 && p.mb < 999999 ? ` · +${p.mb} MB` : (p.mb >= 999999 ? ' · ILIMITADO' : '')}
+      </div>
+      <small>${escapeHtml(p.promo || '')}</small>
+      <a href="https://wa.me/${WHATSAPP_NUMERO}?text=Hola,%20quiero%20comprar%20en%20SonoraPlay:%20${encodeURIComponent(p.nombre)}" target="_blank">💬 Comprar por WhatsApp</a>
+    </div>
+  `;
+
+  document.getElementById('tienda-espacio').innerHTML =
+    espacio.length ? espacio.map(p => htmlPack(p, '')).join('') : '<p style="color:var(--muted);">Sin packs de espacio.</p>';
+
+  document.getElementById('tienda-promociones').innerHTML =
+    promociones.length ? promociones.map(p => htmlPack(p, 'promo')).join('') : '<p style="color:var(--muted);">Sin promociones.</p>';
+
+  document.getElementById('tienda-anunciantes').innerHTML =
+    anunciantes.length ? anunciantes.map(p => htmlPack(p, 'anunciante')).join('') : '<p style="color:var(--muted);">Sin ofertas para anunciantes.</p>';
+}
+
+function abrirTienda() {
+  document.getElementById('modal-tienda').style.display = 'flex';
+}
+function cerrarTienda() {
+  document.getElementById('modal-tienda').style.display = 'none';
+}
+function cambiarTabTienda(tab) {
+  document.getElementById('tab-btn-artistas').classList.toggle('activo', tab === 'artistas');
+  document.getElementById('tab-btn-anunciantes').classList.toggle('activo', tab === 'anunciantes');
+  document.getElementById('tienda-contenido-artistas').style.display = tab === 'artistas' ? 'block' : 'none';
+  document.getElementById('tienda-contenido-anunciantes').style.display = tab === 'anunciantes' ? 'block' : 'none';
+}
+
+// ===== MIS CANCIONES =====
 async function cargarMisCanciones() {
   const { data } = await window.supabaseClient
     .from('canciones').select('*')
@@ -265,7 +337,7 @@ async function cargarMisCanciones() {
 
   const canciones = data || [];
 
-  // 1) Gráfico de reproducciones
+  // Gráfico
   const contG = document.getElementById('grafico-canciones');
   contG.innerHTML = '';
   if (!canciones.length) {
@@ -288,43 +360,31 @@ async function cargarMisCanciones() {
     });
   }
 
-  // 2) Origen de oyentes
+  // Origen de oyentes
   const { data: logs } = await window.supabaseClient
-    .from('reproducciones_log').select('origen')
-    .eq('artista_id', usuarioId);
+    .from('reproducciones_log').select('origen').eq('artista_id', usuarioId);
 
   const origenes = {};
   (logs || []).forEach(l => {
     const o = l.origen || 'directo';
     origenes[o] = (origenes[o] || 0) + 1;
   });
-
   const contO = document.getElementById('origen-oyentes');
   const entries = Object.entries(origenes).sort((a, b) => b[1] - a[1]);
   contO.innerHTML = entries.length
-    ? entries.map(([o, n]) =>
-        `<div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-           <span>🌐 ${escapeHtml(o)}</span><strong>${n}</strong>
-         </div>`
-      ).join('')
+    ? entries.map(([o, n]) => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>🌐 ${escapeHtml(o)}</span><strong>${n}</strong></div>`).join('')
     : 'Aún no hay datos de origen.';
 
-  // 3) Lista de mis canciones
-  const { data: likes } = await window.supabaseClient
-    .from('likes').select('cancion_id');
-
+  // Lista mis canciones
+  const { data: likes } = await window.supabaseClient.from('likes').select('cancion_id');
   const likesCount = {};
-  (likes || []).forEach(l => {
-    likesCount[l.cancion_id] = (likesCount[l.cancion_id] || 0) + 1;
-  });
+  (likes || []).forEach(l => { likesCount[l.cancion_id] = (likesCount[l.cancion_id] || 0) + 1; });
 
   const cont = document.getElementById('mis-canciones');
   cont.innerHTML = '';
   let mbUsados = 0;
 
-  if (!canciones.length) {
-    cont.innerHTML = '<p style="color:var(--muted);">Aún no has subido canciones.</p>';
-  }
+  if (!canciones.length) cont.innerHTML = '<p style="color:var(--muted);">Aún no has subido canciones.</p>';
 
   canciones.forEach(c => {
     mbUsados += Number(c.archivo_mb || 0);
@@ -343,36 +403,9 @@ async function cargarMisCanciones() {
     cont.appendChild(div);
   });
 
-  // 4) Espacio usado
   const limiteTotal = LIMITE_GRATIS_MB + (perfil?.espacio_extra_mb || 0);
-  document.getElementById('espacio-info').textContent =
-    `Has usado ${mbUsados.toFixed(2)} MB de ${limiteTotal} MB.`;
-
-  if (mbUsados >= limiteTotal) renderTienda();
-  else document.getElementById('tienda').innerHTML =
-    '<p style="color:var(--muted);">Aún tienes espacio disponible. También puedes comprar un pack para promocionarte.</p>';
-}
-
-function renderTienda() {
-  const packs = [
-    { nombre: "Pack 1", mb: 50, precio: "$5", promo: "1 semana destacado" },
-    { nombre: "Pack 2", mb: 150, precio: "$10", promo: "1 mes destacado + insignia VIP" },
-    { nombre: "Pack 3", mb: 500, precio: "$20", promo: "Destacado permanente + insignia" }
-  ];
-  const cont = document.getElementById('tienda');
-  cont.innerHTML = '';
-  packs.forEach(p => {
-    const div = document.createElement('div');
-    div.className = 'pack';
-    div.innerHTML = `
-      <div>
-        <strong>${p.nombre} (+${p.mb} MB)</strong><br>
-        <small style="color:var(--muted);">${p.precio} · ${p.promo}</small>
-      </div>
-      <a href="https://wa.me/${WHATSAPP_NUMERO}?text=Hola,%20quiero%20el%20${encodeURIComponent(p.nombre)}" target="_blank">Comprar</a>
-    `;
-    cont.appendChild(div);
-  });
+  document.getElementById('espacio-info').innerHTML =
+    `Has usado ${mbUsados.toFixed(2)} MB de ${limiteTotal} MB. <a href="#" onclick="abrirTienda();return false;" style="color:var(--accent);font-weight:bold;">Comprar más espacio 🛒</a>`;
 }
 
 document.getElementById('form-subir').onsubmit = async (e) => {
@@ -387,20 +420,17 @@ document.getElementById('form-subir').onsubmit = async (e) => {
 
   const { data: misCanciones } = await window.supabaseClient
     .from('canciones').select('archivo_mb').eq('artista_id', usuarioId);
-
   const usado = (misCanciones || []).reduce((s, c) => s + Number(c.archivo_mb || 0), 0);
   const limite = LIMITE_GRATIS_MB + (perfil?.espacio_extra_mb || 0);
 
   if (usado + mb > limite) {
     msgSubir.className = 'msg error';
-    msgSubir.textContent = `Límite alcanzado (${limite} MB). Compra un pack.`;
-    renderTienda();
+    msgSubir.innerHTML = `Límite alcanzado (${limite} MB). <a href="#" onclick="abrirTienda();return false;" style="color:var(--accent);text-decoration:underline;">Abrir Tienda SonoraPlay 🛒</a>`;
     btnSubir.disabled = false;
     return;
   }
 
   try {
-    // 1) Subir portada
     msgSubir.innerHTML = 'Subiendo portada... <div class="barra"><div id="barra-portada" class="barra-fill"></div></div>';
     const fdImg = new FormData();
     fdImg.append('file', portada);
@@ -411,7 +441,6 @@ document.getElementById('form-subir').onsubmit = async (e) => {
     });
     if (!jImg.secure_url) throw new Error('Error subiendo portada');
 
-    // 2) Subir audio
     msgSubir.innerHTML = 'Subiendo audio... <div class="barra"><div id="barra-audio" class="barra-fill"></div></div>';
     const fdAudio = new FormData();
     fdAudio.append('file', archivo);
@@ -422,7 +451,6 @@ document.getElementById('form-subir').onsubmit = async (e) => {
     });
     if (!jAudio.secure_url) throw new Error('Error subiendo audio');
 
-    // 3) Guardar en Supabase
     msgSubir.textContent = 'Guardando datos...';
     const { error } = await window.supabaseClient.from('canciones').insert({
       artista_id: usuarioId,
@@ -443,17 +471,4 @@ document.getElementById('form-subir').onsubmit = async (e) => {
     toast('¡Canción subida! 🎉');
     document.getElementById('form-subir').reset();
     document.getElementById('nombre-artista-cancion').value = perfil?.nombre_artista || '';
-    await cargarMisCanciones();
-  } catch (err) {
-    msgSubir.className = 'msg error';
-    msgSubir.textContent = err.message;
-    toast(err.message, 'error');
-  } finally {
-    btnSubir.disabled = false;
-  }
-};
-
-init();
-</script>
-</body>
-</html>
+    await carga
