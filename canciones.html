@@ -161,7 +161,7 @@ function renderLista() {
         ${c.compositor ? `<div style="color:var(--muted);font-size:.74rem;">Comp: ${escapeHtml(c.compositor)}</div>` : ''}
         <div class="meta">
           <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
-          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes}</span>
+          <span class="stats">👁 ${formatoNum(c.reproducciones || 0)} · ❤ ${formatoNum(numLikes)}</span>
         </div>
       </div>
       <div class="acciones">
