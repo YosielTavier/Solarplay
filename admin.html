@@ -27,6 +27,8 @@
 .item button.on { background: var(--warn); color: #000; font-weight: bold; }
 .item button.ok { background: var(--accent); color: #000; }
 .item button.danger { background: var(--danger); color: #fff; }
+.item button.violet { background: #9b59b6; color: #fff; }
+.item button.blue { background: #3498db; color: #fff; }
 .item .acciones button {
   flex: 1 1 calc(33% - 6px);
   min-width: 95px;
@@ -95,21 +97,25 @@
       <button data-tab="sistema">⚙️ Sistema</button>
     </div>
 
+    <!-- ARTISTAS -->
     <div class="tab-content activo" id="tab-artistas">
       <input class="campo" id="buscar-artista" placeholder="Buscar artista...">
       <div id="lista-artistas"></div>
     </div>
 
+    <!-- CANCIONES -->
     <div class="tab-content" id="tab-canciones">
       <input class="campo" id="buscar-cancion" placeholder="Buscar canción...">
       <div id="lista-canciones"></div>
     </div>
 
+    <!-- PENDIENTES -->
     <div class="tab-content" id="tab-pendientes">
       <h2 class="sec">Canciones pendientes de aprobación</h2>
       <div id="lista-pendientes"></div>
     </div>
 
+    <!-- PLAYLISTS -->
     <div class="tab-content" id="tab-playlists">
       <h2 class="sec">Crear playlist</h2>
       <input class="campo" id="pl-nombre" placeholder="Nombre de la playlist">
@@ -119,6 +125,7 @@
       <div id="lista-playlists"></div>
     </div>
 
+    <!-- PACKS -->
     <div class="tab-content" id="tab-packs">
       <h2 class="sec">Crear nuevo pack / oferta</h2>
       <select class="campo" id="pk-categoria">
@@ -136,6 +143,7 @@
       <div id="lista-packs"></div>
     </div>
 
+    <!-- PAGOS -->
     <div class="tab-content" id="tab-pagos">
       <h2 class="sec">Registrar pago / pack</h2>
       <select class="campo" id="pg-artista"></select>
@@ -149,11 +157,13 @@
       <div id="lista-pagos"></div>
     </div>
 
+    <!-- REPORTES -->
     <div class="tab-content" id="tab-reportes">
       <h2 class="sec">Reportes de usuarios</h2>
       <div id="lista-reportes"></div>
     </div>
 
+    <!-- CUPONES -->
     <div class="tab-content" id="tab-cupones">
       <h2 class="sec">Crear cupón</h2>
       <input class="campo" id="cp-codigo" placeholder="Código (ej: FUNDADOR2026)">
@@ -163,6 +173,7 @@
       <div id="lista-cupones"></div>
     </div>
 
+    <!-- BANNERS -->
     <div class="tab-content" id="tab-banners">
       <h2 class="sec">Crear banner</h2>
       <input class="campo" id="bn-titulo" placeholder="Título del banner">
@@ -173,6 +184,7 @@
       <div id="lista-banners"></div>
     </div>
 
+    <!-- SUBIR COMO ARTISTA -->
     <div class="tab-content" id="tab-subir">
       <h2 class="sec">Subir canción en nombre de un artista</h2>
       <select class="campo" id="sb-artista"></select>
@@ -187,6 +199,7 @@
       <div id="sb-msg" style="text-align:center;font-size:.85rem;margin-top:8px;"></div>
     </div>
 
+    <!-- SISTEMA -->
     <div class="tab-content" id="tab-sistema">
       <h2 class="sec">Acciones rápidas</h2>
       <button class="btn-full" onclick="resetVistasSemana()">🔄 Reiniciar Top Semanal</button>
@@ -228,15 +241,11 @@ let playlistActiva = null;
 async function init() {
   initTema();
   const { data: { session } } = await window.supabaseClient.auth.getSession();
-  if (!session) {
-    document.getElementById('no-auth').style.display = 'block';
-    return;
-  }
+  if (!session) { document.getElementById('no-auth').style.display = 'block'; return; }
   usuarioId = session.user.id;
 
   const { data: p, error: errP } = await window.supabaseClient
     .from('perfiles').select('rol').eq('id', usuarioId).single();
-
   if (errP) { mostrarError('Perfil: ' + errP.message); return; }
   if (!p || p.rol !== 'admin') {
     document.getElementById('no-auth').style.display = 'block';
@@ -312,13 +321,11 @@ function llenarSelects() {
     packs.filter(p => p.activo).map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} (+${p.mb} MB · ${p.precio_cup || 0} CUP)</option>`).join('');
 }
 
+// ================= PACKS =================
 function renderPacks() {
   const cont = document.getElementById('lista-packs');
   cont.innerHTML = '';
-  if (!packs.length) {
-    cont.innerHTML = '<p style="color:var(--muted);">No hay packs creados.</p>';
-    return;
-  }
+  if (!packs.length) { cont.innerHTML = '<p style="color:var(--muted);">No hay packs creados.</p>'; return; }
   const catNombre = { espacio: '💾 Espacio', promocion: '🔥 Promoción', anunciante: '📢 Anunciante' };
   packs.forEach(p => {
     const div = document.createElement('div');
@@ -345,7 +352,6 @@ async function crearPack() {
   const precio_cup = parseFloat(document.getElementById('pk-cup').value) || 0;
   const precio_usd = parseFloat(document.getElementById('pk-usd').value) || 0;
   const promo = document.getElementById('pk-promo').value.trim();
-
   if (!nombre) return toast('Ponle un nombre al pack', 'error');
 
   const { error } = await window.supabaseClient.from('packs').insert({
@@ -378,7 +384,6 @@ async function editarPack(id) {
   const cup = prompt('Precio CUP:', p.precio_cup || 0); if (cup === null) return;
   const usd = prompt('Precio USD (0 si no):', p.precio_usd || 0); if (usd === null) return;
   const promo = prompt('Descripción:', p.promo || ''); if (promo === null) return;
-
   await window.supabaseClient.from('packs').update({
     nombre: nombre.trim(), mb: parseInt(mb) || 0,
     precio_cup: parseFloat(cup) || 0, precio_usd: parseFloat(usd) || 0,
@@ -405,6 +410,7 @@ function autoRellenarPack() {
   document.getElementById('pg-mb').value = p.mb;
 }
 
+// ================= ARTISTAS =================
 function renderArtistas(lista) {
   const cont = document.getElementById('lista-artistas');
   cont.innerHTML = '';
@@ -432,6 +438,7 @@ function renderArtistas(lista) {
         <button onclick="toggleVerificado('${a.id}')" class="${a.verificado ? 'ok' : ''}">✔ ${a.verificado ? 'Verificado' : 'Verificar'}</button>
         <button onclick="cambiarInsignia('${a.id}')">🏅 Insignia</button>
         <button onclick="ajustarEspacio('${a.id}')">💾 +MB</button>
+        <button class="violet" onclick="agregarSeguidores('${a.id}')">👥 +Seguidores</button>
         <button onclick="toggleBloqueo('${a.id}')">${a.bloqueado ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
         <button onclick="toggleAdmin('${a.id}')">${a.rol === 'admin' ? '👤 Quitar admin' : '🔑 Hacer admin'}</button>
         <button class="danger" onclick="eliminarArtista('${a.id}')">🗑 Eliminar</button>
@@ -441,6 +448,28 @@ function renderArtistas(lista) {
   });
 }
 
+async function agregarSeguidores(artistaId) {
+  const cant = prompt('¿Cuántos seguidores quieres sumar a este artista?', '10');
+  if (cant === null) return;
+  const num = parseInt(cant);
+  if (isNaN(num) || num <= 0) return toast('Número inválido', 'error');
+
+  const inserts = [];
+  const base = Date.now();
+  for (let i = 0; i < num; i++) {
+    inserts.push({
+      artista_id: artistaId,
+      device_id: 'admin_' + base + '_' + i
+    });
+  }
+  const { error } = await window.supabaseClient.from('seguidores').insert(inserts);
+  if (error) return mostrarError('Seguidores: ' + error.message);
+
+  toast(`+${num} seguidores añadidos ✅`);
+  await cargarDatos();
+}
+
+// ================= CANCIONES =================
 function renderCanciones(lista) {
   const cont = document.getElementById('lista-canciones');
   cont.innerHTML = '';
@@ -467,7 +496,9 @@ function renderCanciones(lista) {
         <button onclick="toggleTop('${c.id}')" class="${c.top_manual ? 'on' : ''}">🔥 Top</button>
         <button onclick="toggleAprobada('${c.id}')" class="${c.aprobada ? 'ok' : ''}">${c.aprobada ? '✅ Aprobada' : '⏳ Aprobar'}</button>
         <button onclick="toggleBloqueada('${c.id}')">${c.bloqueada ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
-        <button onclick="editarRepros('${c.id}')">👁 Vistas</button>
+        <button class="blue" onclick="sumarVistas('${c.id}')">👁 +Vistas</button>
+        <button class="violet" onclick="sumarLikes('${c.id}')">❤ +Likes</button>
+        <button onclick="editarRepros('${c.id}')">✏ Vistas exactas</button>
         <button onclick="editarCampo('${c.id}', 'titulo')">✏ Título</button>
         <button onclick="editarCampo('${c.id}', 'genero')">✏ Género</button>
         <button class="danger" onclick="eliminarCancion('${c.id}')">🗑 Eliminar</button>
@@ -477,6 +508,43 @@ function renderCanciones(lista) {
   });
 }
 
+async function sumarVistas(cancionId) {
+  const cant = prompt('¿Cuántas vistas quieres SUMAR a esta canción?', '100');
+  if (cant === null) return;
+  const num = parseInt(cant);
+  if (isNaN(num) || num <= 0) return toast('Número inválido', 'error');
+
+  const c = canciones.find(x => x.id === cancionId);
+  const actual = c?.reproducciones || 0;
+  const { error } = await window.supabaseClient
+    .from('canciones').update({ reproducciones: actual + num }).eq('id', cancionId);
+  if (error) return mostrarError('Vistas: ' + error.message);
+  toast(`+${num} vistas añadidas ✅`);
+  await cargarDatos();
+}
+
+async function sumarLikes(cancionId) {
+  const cant = prompt('¿Cuántos likes quieres SUMAR a esta canción?', '10');
+  if (cant === null) return;
+  const num = parseInt(cant);
+  if (isNaN(num) || num <= 0) return toast('Número inválido', 'error');
+
+  const inserts = [];
+  const base = Date.now();
+  for (let i = 0; i < num; i++) {
+    inserts.push({
+      cancion_id: cancionId,
+      device_id: 'admin_like_' + base + '_' + i,
+      usuario_id: null
+    });
+  }
+  const { error } = await window.supabaseClient.from('likes').insert(inserts);
+  if (error) return mostrarError('Likes: ' + error.message);
+  toast(`+${num} likes añadidos ✅`);
+  await cargarDatos();
+}
+
+// ================= PENDIENTES =================
 function renderPendientes() {
   const cont = document.getElementById('lista-pendientes');
   const pend = canciones.filter(c => !c.aprobada);
@@ -499,6 +567,7 @@ function renderPendientes() {
   });
 }
 
+// ================= PLAYLISTS =================
 function renderPlaylists() {
   const cont = document.getElementById('lista-playlists');
   cont.innerHTML = '';
@@ -591,6 +660,7 @@ async function quitarDePlaylist(cancionId) {
   renderModalPL();
 }
 
+// ================= PAGOS =================
 function renderPagos() {
   const cont = document.getElementById('lista-pagos');
   cont.innerHTML = '';
@@ -645,6 +715,7 @@ async function eliminarPago(id) {
   await cargarDatos();
 }
 
+// ================= REPORTES / CUPONES / BANNERS =================
 function renderReportes() {
   const cont = document.getElementById('lista-reportes');
   cont.innerHTML = '';
@@ -771,18 +842,17 @@ async function eliminarBanner(id) {
   await cargarDatos();
 }
 
+// ================= ACCIONES =================
 async function togglePromocion(id) {
   const a = artistas.find(x => x.id === id);
   await window.supabaseClient.from('perfiles').update({ promocionado: !a.promocionado }).eq('id', id);
   await cargarDatos();
 }
-
 async function toggleVerificado(id) {
   const a = artistas.find(x => x.id === id);
   await window.supabaseClient.from('perfiles').update({ verificado: !a.verificado }).eq('id', id);
   await cargarDatos();
 }
-
 async function cambiarInsignia(id) {
   const a = artistas.find(x => x.id === id);
   const nueva = prompt('Insignia (VIP, Fundador, etc. Vacío para quitar):', a.insignia || '');
@@ -790,7 +860,6 @@ async function cambiarInsignia(id) {
   await window.supabaseClient.from('perfiles').update({ insignia: nueva.trim() || null }).eq('id', id);
   await cargarDatos();
 }
-
 async function ajustarEspacio(id) {
   const a = artistas.find(x => x.id === id);
   const nuevo = prompt('MB extra para este artista:', a.espacio_extra_mb || 0);
@@ -798,13 +867,11 @@ async function ajustarEspacio(id) {
   await window.supabaseClient.from('perfiles').update({ espacio_extra_mb: parseInt(nuevo) || 0 }).eq('id', id);
   await cargarDatos();
 }
-
 async function toggleBloqueo(id) {
   const a = artistas.find(x => x.id === id);
   await window.supabaseClient.from('perfiles').update({ bloqueado: !a.bloqueado }).eq('id', id);
   await cargarDatos();
 }
-
 async function toggleAdmin(id) {
   const a = artistas.find(x => x.id === id);
   const nuevo = a.rol === 'admin' ? 'artista' : 'admin';
@@ -812,7 +879,6 @@ async function toggleAdmin(id) {
   await window.supabaseClient.from('perfiles').update({ rol: nuevo }).eq('id', id);
   await cargarDatos();
 }
-
 async function eliminarArtista(id) {
   const a = artistas.find(x => x.id === id);
   if (!confirm(`¿Eliminar a ${a?.nombre_artista || 'este artista'} y todas sus canciones?`)) return;
@@ -833,33 +899,28 @@ async function toggleCarrusel(id) {
   await window.supabaseClient.from('canciones').update({ destacada_carrusel: !c.destacada_carrusel }).eq('id', id);
   await cargarDatos();
 }
-
 async function toggleTop(id) {
   const c = canciones.find(x => x.id === id);
   await window.supabaseClient.from('canciones').update({ top_manual: !c.top_manual }).eq('id', id);
   await cargarDatos();
 }
-
 async function toggleAprobada(id) {
   const c = canciones.find(x => x.id === id);
   await window.supabaseClient.from('canciones').update({ aprobada: !c.aprobada }).eq('id', id);
   await cargarDatos();
 }
-
 async function toggleBloqueada(id) {
   const c = canciones.find(x => x.id === id);
   await window.supabaseClient.from('canciones').update({ bloqueada: !c.bloqueada }).eq('id', id);
   await cargarDatos();
 }
-
 async function editarRepros(id) {
   const c = canciones.find(x => x.id === id);
-  const nuevo = prompt('Nuevo número de reproducciones:', c?.reproducciones || 0);
+  const nuevo = prompt('Nuevo número EXACTO de reproducciones:', c?.reproducciones || 0);
   if (nuevo === null) return;
   await window.supabaseClient.from('canciones').update({ reproducciones: parseInt(nuevo) || 0 }).eq('id', id);
   await cargarDatos();
 }
-
 async function editarCampo(id, campo) {
   const c = canciones.find(x => x.id === id);
   const actual = c?.[campo] || '';
@@ -870,7 +931,6 @@ async function editarCampo(id, campo) {
   await window.supabaseClient.from('canciones').update(upd).eq('id', id);
   await cargarDatos();
 }
-
 async function eliminarCancion(id) {
   const c = canciones.find(x => x.id === id);
   if (!confirm(`¿Eliminar "${c?.titulo || 'canción'}"?`)) return;
@@ -880,7 +940,6 @@ async function eliminarCancion(id) {
   await window.supabaseClient.from('canciones').delete().eq('id', id);
   await cargarDatos();
 }
-
 async function aprobarCancion(id, aprobar) {
   if (!aprobar) {
     if (!confirm('¿Rechazar y borrar esta canción?')) return;
@@ -890,6 +949,7 @@ async function aprobarCancion(id, aprobar) {
   await cargarDatos();
 }
 
+// ================= SUBIR COMO ADMIN =================
 async function subirComoAdmin() {
   const btn = document.getElementById('sb-btn');
   const msg = document.getElementById('sb-msg');
