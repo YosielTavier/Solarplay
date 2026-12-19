@@ -145,7 +145,6 @@ async function init() {
   if (error) { console.error(error); return; }
   artistas = data || [];
 
-  // Contar canciones por artista
   const { data: canciones } = await window.supabaseClient
     .from('canciones')
     .select('artista_id')
