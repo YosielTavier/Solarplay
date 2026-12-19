@@ -96,6 +96,13 @@ body.claro .navbar-top h1 {
   font-size: .65rem; font-weight: bold;
 }
 .vacio-mini { color: var(--muted); font-size: .85rem; padding: 15px 0; }
+
+/* ===== BARRA USUARIOS ACTIVOS ===== */
+@keyframes pulse-green {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: .6; }
+}
+body { padding-bottom: 70px; }
 </style>
 </head>
 <body>
@@ -197,6 +204,32 @@ body.claro .navbar-top h1 {
   </h2>
   <div id="lista-canciones"></div>
 </main>
+
+<!-- BARRA USUARIOS ACTIVOS -->
+<div id="barra-usuarios" style="
+  position:fixed;bottom:0;left:0;right:0;
+  background:linear-gradient(90deg,#0a0a0a,#111,#0a0a0a);
+  border-top:1px solid rgba(29,185,84,.35);
+  padding:10px 15px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  z-index:500;
+  box-shadow:0 -4px 20px rgba(0,0,0,.4);
+">
+  <span style="
+    width:10px;height:10px;border-radius:50%;
+    background:#1db954;
+    box-shadow:0 0 10px #1db954;
+    animation:pulse-green 1.5s ease-in-out infinite;
+  "></span>
+  <strong style="
+    color:#1db954;font-size:.9rem;letter-spacing:1.5px;
+    font-weight:800;text-transform:uppercase;
+  ">USUARIOS ACTIVOS:</strong>
+  <span id="num-usuarios" style="
+    color:#fff;font-size:1.05rem;font-weight:900;
+    font-variant-numeric:tabular-nums;
+  ">--</span>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -447,7 +480,6 @@ async function toggleLike(cancionId, btn, evt) {
   toast(yaLike ? 'Like quitado' : '❤ Like dado');
 }
 
-// ===== BUSCADOR FUNCIONAL =====
 document.getElementById('buscador').addEventListener('input', (e) => {
   const q = e.target.value.toLowerCase().trim();
   const secciones = document.querySelectorAll('.sec-title');
@@ -458,7 +490,6 @@ document.getElementById('buscador').addEventListener('input', (e) => {
   const tituloTodas = document.getElementById('sec-todas');
 
   if (!q) {
-    // Mostrar todo de nuevo
     secciones.forEach(s => s.style.display = '');
     filas.forEach(f => f.style.display = '');
     carruselSec.style.display = '';
@@ -470,7 +501,6 @@ document.getElementById('buscador').addEventListener('input', (e) => {
     return;
   }
 
-  // Ocultar todo excepto la sección final
   secciones.forEach(s => s.style.display = 'none');
   filas.forEach(f => f.style.display = 'none');
   carruselSec.style.display = 'none';
@@ -489,6 +519,89 @@ document.getElementById('buscador').addEventListener('input', (e) => {
   );
   renderLista(filtradas);
 });
+
+// ===== USUARIOS ACTIVOS (simulado con curva diaria) =====
+(function usuariosActivos() {
+  const el = document.getElementById('num-usuarios');
+  if (!el) return;
+
+  function objetivoActual() {
+    const ahora = new Date();
+    const h = ahora.getHours();
+    const m = ahora.getMinutes();
+    const hDecimal = h + m / 60;
+
+    const puntos = [
+      { h: 0,  v: 0.10 },
+      { h: 4,  v: 0.05 },
+      { h: 6,  v: 0.15 },
+      { h: 9,  v: 0.30 },
+      { h: 12, v: 0.45 },
+      { h: 15, v: 0.65 },
+      { h: 18, v: 0.85 },
+      { h: 21, v: 1.00 },
+      { h: 23, v: 0.60 },
+      { h: 24, v: 0.20 }
+    ];
+
+    let v = 0.5;
+    for (let i = 0; i < puntos.length - 1; i++) {
+      const a = puntos[i], b = puntos[i+1];
+      if (hDecimal >= a.h && hDecimal <= b.h) {
+        const t = (hDecimal - a.h) / (b.h - a.h);
+        v = a.v + (b.v - a.v) * t;
+        break;
+      }
+    }
+
+    const min = 2000, max = 20000;
+    return Math.round(min + (max - min) * v);
+  }
+
+  let actual = parseInt(localStorage.getItem('sp_usuarios_activos') || '0');
+  const lastUpdate = parseInt(localStorage.getItem('sp_usuarios_last_update') || '0');
+  const target = objetivoActual();
+
+  if (!actual || Date.now() - lastUpdate > 120000) {
+    actual = target + Math.round((Math.random() - 0.5) * 400);
+  }
+
+  function clamp(n) {
+    return Math.max(2000, Math.min(20000, Math.round(n)));
+  }
+
+  function pintar(n) {
+    const num = clamp(n);
+    const elActual = parseInt(el.textContent.replace(/\D/g, '')) || 0;
+    const pasos = 12;
+    const delta = (num - elActual) / pasos;
+    let paso = 0;
+    const iv = setInterval(() => {
+      paso++;
+      const v = Math.round(elActual + delta * paso);
+      el.textContent = v.toLocaleString('es-ES');
+      if (paso >= pasos) {
+        clearInterval(iv);
+        el.textContent = num.toLocaleString('es-ES');
+      }
+    }, 40);
+    localStorage.setItem('sp_usuarios_activos', String(num));
+    localStorage.setItem('sp_usuarios_last_update', String(Date.now()));
+  }
+
+  pintar(actual);
+
+  setInterval(() => {
+    const t = objetivoActual();
+    const dif = t - actual;
+    let mov = dif * (0.05 + Math.random() * 0.08);
+    const ruidoMag = Math.max(30, Math.round(Math.abs(actual) * 0.004));
+    mov += (Math.random() - 0.5) * ruidoMag * 2;
+
+    actual = clamp(actual + mov);
+    pintar(actual);
+  }, 5000);
+})();
 
 init();
 </script>
