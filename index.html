@@ -19,7 +19,6 @@
     <a href="index.html" class="activo">Inicio</a>
     <a href="artista.html">Artistas</a>
     <a href="#top-semanal">Top Semanal</a>
-    <a href="#tienda">Packs</a>
     <a href="panel.html">Subir</a>
     <a href="registro.html">Login</a>
   </div>
@@ -61,9 +60,6 @@
 
   <h2 class="sec">🎵 Todas las canciones</h2>
   <div id="lista-canciones"></div>
-
-  <h2 class="sec" id="tienda">🛒 Packs de Promoción y Espacio</h2>
-  <div id="tienda-publica"></div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,16 +75,12 @@ async function init() {
   const params = new URLSearchParams(location.search);
   SP.origen = params.get('ref') || document.referrer || 'directo';
 
-  // Banners activos
   try {
     const { data: banners } = await window.supabaseClient
       .from('banners').select('*').eq('activo', true);
     renderBanners(banners || []);
   } catch (e) {}
 
-  renderTiendaPublica();
-
-  // Canciones aprobadas
   const { data, error } = await window.supabaseClient
     .from('canciones')
     .select('*, perfiles(nombre_artista, verificado, insignia)')
@@ -98,7 +90,6 @@ async function init() {
   if (error) { console.error(error); return; }
   todas = data || [];
 
-  // Likes
   const { data: likes } = await window.supabaseClient.from('likes').select('*');
   likesMap = {};
   (likes || []).forEach(l => {
@@ -111,7 +102,6 @@ async function init() {
   renderTopSemanal();
   renderLista(todas);
 
-  // Enlace directo a una canción
   const cId = params.get('cancion');
   if (cId) {
     const c = todas.find(x => x.id === cId);
@@ -129,28 +119,6 @@ function renderBanners(banners) {
     a.className = 'banner-slide';
     a.innerHTML = `<img src="${b.imagen_url}" alt="">${b.titulo ? `<span>${escapeHtml(b.titulo)}</span>` : ''}`;
     cont.appendChild(a);
-  });
-}
-
-function renderTiendaPublica() {
-  const packs = [
-    { nombre: "Pack 1", mb: 50, precio: "$5", promo: "1 semana destacado" },
-    { nombre: "Pack 2", mb: 150, precio: "$10", promo: "1 mes destacado + insignia VIP" },
-    { nombre: "Pack 3", mb: 500, precio: "$20", promo: "Destacado permanente + insignia" }
-  ];
-  const cont = document.getElementById('tienda-publica');
-  cont.innerHTML = '';
-  packs.forEach(p => {
-    const div = document.createElement('div');
-    div.className = 'pack';
-    div.innerHTML = `
-      <div>
-        <strong>${p.nombre} (+${p.mb} MB)</strong><br>
-        <small style="color:var(--muted);">${p.precio} · ${p.promo}</small>
-      </div>
-      <a href="https://wa.me/${WHATSAPP_NUMERO}?text=Hola,%20quiero%20el%20${encodeURIComponent(p.nombre)}%20para%20mi%20perfil%20en%20SonoraPlay" target="_blank">Comprar</a>
-    `;
-    cont.appendChild(div);
   });
 }
 
