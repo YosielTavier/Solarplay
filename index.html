@@ -20,20 +20,6 @@ body.claro .navbar-top h1 {
 .navbar-links a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 .navbar-links a.activo { box-shadow: 0 0 0 2px rgba(29,185,84,.35); }
 
-.hero {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  border-radius: 18px; padding: 20px 18px; margin-bottom: 18px;
-  color: #fff; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3);
-}
-.hero h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 800; }
-.hero p { margin: 0 0 14px; font-size: .9rem; opacity: .92; }
-.hero .btn-hero {
-  display: inline-block; background: #fff; color: #000;
-  padding: 10px 22px; border-radius: 25px; font-weight: bold;
-  text-decoration: none; font-size: .92rem;
-  box-shadow: 0 4px 14px rgba(0,0,0,.3);
-}
-
 .buscador-wrap { padding: 12px 15px; background: var(--bg2); border-bottom: 1px solid rgba(128,128,128,.15); }
 .buscador-wrap input {
   width: 100%; padding: 11px 16px; border-radius: 22px;
@@ -53,8 +39,6 @@ body.claro .navbar-top h1 {
   background: var(--input); padding: 5px 10px; border-radius: 12px;
 }
 .sec-title .ver-mas:hover { background: var(--accent); color: #000; }
-
-.carrusel-seccion { padding: 4px 0 6px; }
 
 .fila-carrusel {
   display: flex; gap: 12px; overflow-x: auto;
@@ -96,6 +80,102 @@ body.claro .navbar-top h1 {
   font-size: .65rem; font-weight: bold;
 }
 .vacio-mini { color: var(--muted); font-size: .85rem; padding: 15px 0; }
+
+/* ===== CARRUSEL PRINCIPAL DINÁMICO ===== */
+.carrusel-principal {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  background: var(--card);
+}
+.slide-carrusel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity .5s ease, transform .5s ease;
+  pointer-events: none;
+}
+.slide-carrusel.activo {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  z-index: 2;
+}
+.slide-cancion {
+  display: flex; width: 100%; cursor: pointer;
+}
+.slide-cancion .slide-img {
+  width: 45%; height: 100%;
+  object-fit: cover; flex-shrink: 0;
+}
+.slide-cancion .slide-body {
+  flex: 1; padding: 18px;
+  display: flex; flex-direction: column; justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+}
+.slide-cancion .slide-etiqueta {
+  display: inline-block;
+  background: rgba(0,0,0,.35);
+  padding: 3px 10px; border-radius: 12px;
+  font-size: .7rem; font-weight: bold;
+  margin-bottom: 8px;
+  width: fit-content;
+}
+.slide-cancion .slide-titulo {
+  font-size: 1.15rem; font-weight: 900; line-height: 1.2;
+  margin-bottom: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.slide-cancion .slide-artista {
+  font-size: .85rem; opacity: .9;
+}
+.slide-cancion .slide-play {
+  margin-top: 10px;
+  background: #fff; color: #000;
+  border: none; padding: 8px 16px;
+  border-radius: 20px; font-weight: bold;
+  cursor: pointer; font-size: .82rem;
+  width: fit-content;
+}
+.slide-hero {
+  width: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; text-align: center;
+  padding: 18px 20px;
+}
+.slide-hero h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 800; }
+.slide-hero p { margin: 0 0 12px; font-size: .85rem; opacity: .92; }
+.slide-hero .btn-hero-slide {
+  background: #fff; color: #000;
+  padding: 9px 20px; border-radius: 22px;
+  font-weight: bold; text-decoration: none; font-size: .88rem;
+}
+.carrusel-indicadores {
+  position: absolute; bottom: 10px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: 6px;
+  z-index: 5;
+}
+.carrusel-indicadores span {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,.4);
+  transition: all .3s;
+}
+.carrusel-indicadores span.activo {
+  background: #fff;
+  width: 22px; border-radius: 4px;
+}
 
 @keyframes pulse-green {
   0%,100% { transform: scale(1); opacity: 1; }
@@ -149,17 +229,9 @@ body { padding-bottom: 70px; }
 </div>
 
 <main>
-  <div class="hero" id="hero">
-    <h2>🎵 Tu música, tu público</h2>
-    <p>Escucha lo nuevo, descubre artistas y sube tus canciones gratis.</p>
-    <a href="panel.html" class="btn-hero">Subir mi música 🎤</a>
-  </div>
-
   <div id="banners"></div>
 
-  <div class="carrusel-seccion">
-    <div class="carrusel" id="carrusel"></div>
-  </div>
+  <div class="carrusel-principal" id="carrusel-principal"></div>
 
   <h2 class="sec-title">
     <span>🔥 Calientes · Top 5 más escuchadas</span>
@@ -256,8 +328,6 @@ async function init() {
   if (session) {
     const nav = document.getElementById('nav-cuenta');
     if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
-    const heroBtn = document.querySelector('.hero .btn-hero');
-    if (heroBtn) heroBtn.textContent = 'Ir a mi panel 👤';
   }
 
   try {
@@ -297,7 +367,7 @@ async function init() {
 }
 
 function renderAll() {
-  renderCarrusel();
+  renderCarruselPrincipal();
   renderFila('fila-calientes', topN('reproducciones', 5));
   renderFila('fila-nuevas', topN('creado_en', 5));
   renderFila('fila-comentadas', topComentadas(5));
@@ -320,6 +390,114 @@ function topComentadas(n) {
   return [...todas].sort((a, b) => (comentariosMap[b.id] || 0) - (comentariosMap[a.id] || 0)).slice(0, n);
 }
 
+// ===== CARRUSEL PRINCIPAL DINÁMICO =====
+let carruselSlides = [], carruselIdx = 0, carruselTimer = null;
+
+function renderCarruselPrincipal() {
+  const cont = document.getElementById('carrusel-principal');
+  if (!cont) return;
+  cont.innerHTML = '';
+  carruselSlides = [];
+  carruselIdx = 0;
+
+  // 1. Hero verde
+  carruselSlides.push({
+    tipo: 'hero',
+    html: `
+      <div class="slide-carrusel slide-hero">
+        <h2>🎵 Tu música, tu público</h2>
+        <p>Escucha lo nuevo, descubre artistas y sube tus canciones gratis.</p>
+        <a href="panel.html" class="btn-hero-slide">${localStorage.getItem('sp_user_id') ? 'Ir a mi panel 👤' : 'Subir mi música 🎤'}</a>
+      </div>
+    `
+  });
+
+  // 2. Populares
+  topN('reproducciones', 3).forEach(c => {
+    carruselSlides.push({
+      tipo: 'cancion', cancion: c,
+      html: slideCancionHTML(c, '🔥 POPULAR')
+    });
+  });
+
+  // 3. Destacadas
+  todas.filter(c => c.destacada_carrusel).forEach(c => {
+    carruselSlides.push({
+      tipo: 'cancion', cancion: c,
+      html: slideCancionHTML(c, '⭐ DESTACADA')
+    });
+  });
+
+  // 4. Nuevas
+  topN('creado_en', 2).forEach(c => {
+    carruselSlides.push({
+      tipo: 'cancion', cancion: c,
+      html: slideCancionHTML(c, '🆕 NUEVA')
+    });
+  });
+
+  // Render
+  carruselSlides.forEach((s, i) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = s.html.trim();
+    const el = wrap.firstChild;
+    if (i === 0) el.classList.add('activo');
+    cont.appendChild(el);
+
+    if (s.tipo === 'cancion') {
+      el.querySelector('.slide-play').onclick = (e) => {
+        e.stopPropagation();
+        SP.play(s.cancion, todas);
+      };
+      el.onclick = () => SP.play(s.cancion, todas);
+    }
+  });
+
+  // Indicadores
+  const ind = document.createElement('div');
+  ind.className = 'carrusel-indicadores';
+  carruselSlides.forEach((_, i) => {
+    const d = document.createElement('span');
+    if (i === 0) d.classList.add('activo');
+    ind.appendChild(d);
+  });
+  cont.appendChild(ind);
+
+  iniciarCarruselAuto();
+}
+
+function slideCancionHTML(c, etiqueta) {
+  return `
+    <div class="slide-carrusel slide-cancion" data-id="${c.id}">
+      <img class="slide-img" src="${c.portada_url || 'icono.png'}" alt="">
+      <div class="slide-body">
+        <div class="slide-etiqueta">${etiqueta}</div>
+        <div class="slide-titulo">${escapeHtml(c.titulo)}</div>
+        <div class="slide-artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')}</div>
+        <button class="slide-play">▶ Escuchar</button>
+      </div>
+    </div>
+  `;
+}
+
+function iniciarCarruselAuto() {
+  if (carruselTimer) clearInterval(carruselTimer);
+  if (carruselSlides.length <= 1) return;
+  carruselTimer = setInterval(() => {
+    carruselIdx = (carruselIdx + 1) % carruselSlides.length;
+    actualizarSlideCarrusel();
+  }, 3000);
+}
+
+function actualizarSlideCarrusel() {
+  const cont = document.getElementById('carrusel-principal');
+  if (!cont) return;
+  const slides = cont.querySelectorAll('.slide-carrusel');
+  slides.forEach((s, i) => s.classList.toggle('activo', i === carruselIdx));
+  const dots = cont.querySelectorAll('.carrusel-indicadores span');
+  dots.forEach((d, i) => d.classList.toggle('activo', i === carruselIdx));
+}
+
 function renderBanners(banners) {
   const cont = document.getElementById('banners');
   cont.innerHTML = '';
@@ -330,43 +508,6 @@ function renderBanners(banners) {
     a.className = 'banner-slide';
     a.innerHTML = `<img src="${b.imagen_url}" alt="">${b.titulo ? `<span>${escapeHtml(b.titulo)}</span>` : ''}`;
     cont.appendChild(a);
-  });
-}
-
-function renderCarrusel() {
-  if (!todas.length) return;
-  const populares = topN('reproducciones', 3);
-  const nuevas = [...todas].sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en)).slice(0, 3);
-  const destacadas = todas.filter(c => c.destacada_carrusel);
-
-  const items = [
-    ...populares.map(c => ({ ...c, etiqueta: '🔥 Popular' })),
-    ...nuevas.map(c => ({ ...c, etiqueta: '🆕 Nueva' })),
-    ...destacadas.map(c => ({ ...c, etiqueta: '⭐ Destacada' }))
-  ];
-  const vistos = new Set();
-  const unicos = items.filter(c => {
-    if (vistos.has(c.id)) return false;
-    vistos.add(c.id);
-    return true;
-  });
-
-  const cont = document.getElementById('carrusel');
-  cont.innerHTML = '';
-  unicos.forEach(c => {
-    const div = document.createElement('div');
-    div.className = 'carrusel-item';
-    div.innerHTML = `
-      <div class="carrusel-etiqueta">${c.etiqueta}</div>
-      <img src="${c.portada_url || 'icono.png'}" alt="">
-      <div class="carrusel-info">
-        <strong>${escapeHtml(c.titulo)}</strong>
-        <small>${escapeHtml(c.perfiles?.nombre_artista || 'Artista')}</small>
-      </div>
-      <button class="carrusel-play">▶</button>
-    `;
-    div.querySelector('button').onclick = () => SP.play(c, unicos);
-    cont.appendChild(div);
   });
 }
 
@@ -482,16 +623,14 @@ document.getElementById('buscador').addEventListener('input', (e) => {
   const q = e.target.value.toLowerCase().trim();
   const secciones = document.querySelectorAll('.sec-title');
   const filas = document.querySelectorAll('.fila-carrusel');
-  const carruselSec = document.querySelector('.carrusel-seccion');
-  const hero = document.getElementById('hero');
+  const carruselPr = document.getElementById('carrusel-principal');
   const banners = document.getElementById('banners');
   const tituloTodas = document.getElementById('sec-todas');
 
   if (!q) {
     secciones.forEach(s => s.style.display = '');
     filas.forEach(f => f.style.display = '');
-    carruselSec.style.display = '';
-    hero.style.display = '';
+    carruselPr.style.display = '';
     banners.style.display = '';
     tituloTodas.querySelector('span').textContent = '🎵 Todas las canciones';
     tituloTodas.querySelector('.ver-mas').style.display = '';
@@ -501,8 +640,7 @@ document.getElementById('buscador').addEventListener('input', (e) => {
 
   secciones.forEach(s => s.style.display = 'none');
   filas.forEach(f => f.style.display = 'none');
-  carruselSec.style.display = 'none';
-  hero.style.display = 'none';
+  carruselPr.style.display = 'none';
   banners.style.display = 'none';
 
   tituloTodas.style.display = '';
@@ -546,7 +684,6 @@ document.getElementById('buscador').addEventListener('input', (e) => {
         break;
       }
     }
-
     return Math.round(2000 + (20000 - 2000) * v);
   }
 
