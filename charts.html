@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charts - SonoraPlay</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="stylesheet" href="core.css">
+<style>
+.charts-header {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+  border-radius: 16px; padding: 22px 18px; margin-bottom: 18px;
+  color: #fff; text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.charts-header h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 800; }
+.charts-header p { margin: 0; font-size: .85rem; opacity: .92; }
+
+.generos-tabs {
+  display: flex; gap: 6px; overflow-x: auto;
+  margin-bottom: 16px; padding-bottom: 4px;
+}
+.generos-tabs button {
+  flex-shrink: 0;
+  background: var(--input); color: var(--muted);
+  border: none; padding: 9px 16px; border-radius: 20px;
+  font-size: .82rem; white-space: nowrap; cursor: pointer;
+  font-weight: 600;
+  transition: all .2s;
+}
+.generos-tabs button.activo { background: var(--accent); color: #000; }
+
+.ranking-item {
+  background: var(--card); border-radius: 12px;
+  padding: 12px; margin-bottom: 10px;
+  display: flex; gap: 12px; align-items: center;
+  animation: fadeUp .35s ease;
+}
+.ranking-pos {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--input);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: 900;
+  color: var(--muted); flex-shrink: 0;
+}
+.ranking-pos.top1 { background: linear-gradient(135deg, #ffd700, #ffb700); color: #000; }
+.ranking-pos.top2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #000; }
+.ranking-pos.top3 { background: linear-gradient(135deg, #cd7f32, #b06a1f); color: #fff; }
+
+.ranking-item img {
+  width: 55px; height: 55px; border-radius: 8px;
+  object-fit: cover; flex-shrink: 0;
+}
+.ranking-item .info { flex: 1; min-width: 0; }
+.ranking-item .info strong {
+  display: block; font-size: .93rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ranking-item .info .artista { color: var(--muted); font-size: .82rem; }
+.ranking-item .info .meta {
+  display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap;
+}
+.ranking-item .info .genero {
+  background: var(--accent); color: #000;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: .68rem; font-weight: bold;
+}
+.ranking-item .info .stats { color: var(--muted); font-size: .74rem; }
+.ranking-item .play {
+  background: var(--accent); color: #fff;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: none; font-size: 1rem; cursor: pointer;
+  flex-shrink: 0;
+}
+.sin-datos { text-align: center; color: var(--muted); padding: 30px 10px; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-top">
+    <img src="icono.png" alt="SonoraPlay">
+    <h1>SonoraPlay</h1>
+    <button id="btn-tema" class="btn-tema">☀️</button>
+  </div>
+  <div class="navbar-links">
+    <a href="index.html">🏠 Inicio</a>
+    <a href="artista.html">🎤 Artistas</a>
+    <a href="charts.html" class="activo">🏆 Charts</a>
+    <a href="canciones.html">🎵 Canciones</a>
+    <a href="panel.html">⬆ Subir</a>
+    <a href="registro.html" id="nav-cuenta">🔑 Entrar</a>
+  </div>
+</nav>
+
+<div class="player-box">
+  <div class="player-row">
+    <img id="p-img" src="icono.png" alt="">
+    <div class="p-info">
+      <strong id="p-titulo">Nada reproduciendo</strong>
+      <small id="p-artista"></small>
+    </div>
+    <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="p-controls">
+    <button id="btn-prev" title="Anterior">⏮</button>
+    <button id="btn-play-global">▶</button>
+    <button id="btn-next" title="Siguiente">⏭</button>
+    <span class="p-time" id="time-cur">0:00</span>
+    <input type="range" id="seek-global" min="0" max="100" value="0">
+    <span class="p-time" id="time-dur">0:00</span>
+    <button id="btn-shuffle" title="Aleatorio">🔀</button>
+    <button id="btn-repeat" title="Repetir">🔁</button>
+  </div>
+  <audio id="audio-global"></audio>
+</div>
+
+<main>
+  <div class="charts-header">
+    <h2>🏆 Charts SonoraPlay</h2>
+    <p>Top 10 semanal · Se actualiza cada lunes</p>
+  </div>
+
+  <div class="generos-tabs" id="generos-tabs"></div>
+  <div id="lista-ranking"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+let canciones = [], likesMap = {}, generoActivo = 'Todos', dispositivo = getDeviceId();
+
+const GENERO_COLOR = {
+  'Reggaetón': 'genero-reggaeton', 'Reparto': 'genero-reparto',
+  'Viking': 'genero-viking', 'Electrónica': 'genero-electrónica',
+  'Pop': 'genero-pop', 'Rock': 'genero-rock', 'Urbano': 'genero-urbano',
+  'Trap': 'genero-trap', 'Bachata': 'genero-bachata', 'Salsa': 'genero-salsa',
+  'Dembow': 'genero-dembow', 'R&B': 'genero-r&b', 'Hip-Hop': 'genero-hip-hop',
+  'Merengue': 'genero-merengue', 'Cumbia': 'genero-cumbia'
+};
+function claseGenero(g) { return GENERO_COLOR[g] || 'genero'; }
+
+async function init() {
+  initTema();
+  SP.init();
+
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  if (session) {
+    const nav = document.getElementById('nav-cuenta');
+    if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
+  }
+
+  await comprobarReinicioSemanal();
+
+  const { data, error } = await window.supabaseClient
+    .from('canciones')
+    .select('*, perfiles(nombre_artista, verificado, insignia)')
+    .eq('aprobada', true);
+
+  if (error) { console.error(error); return; }
+  canciones = data || [];
+
+  const { data: likes } = await window.supabaseClient.from('likes').select('*');
+  likesMap = {};
+  (likes || []).forEach(l => {
+    if (!likesMap[l.cancion_id]) likesMap[l.cancion_id] = [];
+    likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
+  });
+
+  renderGenerosTabs();
+  renderRanking();
+}
+
+async function comprobarReinicioSemanal() {
+  try {
+    const hoy = new Date();
+    const diaSemana = hoy.getDay();
+    const fechaHoy = hoy.toISOString().slice(0, 10);
+
+    const { data: cfg } = await window.supabaseClient
+      .from('configuracion').select('valor').eq('clave', 'ultimo_reinicio_semanal').maybeSingle();
+
+    const ultimo = cfg?.valor || '';
+    if (ultimo === fechaHoy) return;
+
+    if (diaSemana === 1 || !ultimo) {
+      await window.supabaseClient
+        .from('canciones')
+        .update({ vistas_semana: 0 })
+        .neq('id', '00000000-0000-0000-0000-000000000000');
+
+      await window.supabaseClient.from('configuracion').upsert({
+        clave: 'ultimo_reinicio_semanal', valor: fechaHoy
+      });
+
+      console.log('Top semanal reiniciado automáticamente');
+    }
+  } catch (e) {
+    console.log('No se pudo comprobar reinicio:', e);
+  }
+}
+
+function renderGenerosTabs() {
+  const cont = document.getElementById('generos-tabs');
+  const generosPresentes = [...new Set(canciones.map(c => c.genero).filter(Boolean))].sort();
+  const tabs = ['Todos', ...generosPresentes];
+
+  cont.innerHTML = '';
+  tabs.forEach(g => {
+    const btn = document.createElement('button');
+    btn.textContent = g === 'Todos' ? '🌎 Todos' : g;
+    if (g === generoActivo) btn.classList.add('activo');
+    btn.onclick = () => {
+      generoActivo = g;
+      renderGenerosTabs();
+      renderRanking();
+    };
+    cont.appendChild(btn);
+  });
+}
+
+function renderRanking() {
+  let filtradas = canciones;
+  if (generoActivo !== 'Todos') {
+    filtradas = canciones.filter(c => c.genero === generoActivo);
+  }
+
+  const top = [...filtradas]
+    .sort((a, b) => (b.vistas_semana || 0) - (a.vistas_semana || 0))
+    .slice(0, 10);
+
+  const cont = document.getElementById('lista-ranking');
+  cont.innerHTML = '';
+
+  if (!top.length) {
+    cont.innerHTML = '<p class="sin-datos">Aún no hay canciones en este género esta semana.</p>';
+    return;
+  }
+
+  top.forEach((c, i) => {
+    const posClass = i === 0 ? 'top1' : (i === 1 ? 'top2' : (i === 2 ? 'top3' : ''));
+    const likesArr = likesMap[c.id] || [];
+    const div = document.createElement('div');
+    div.className = 'ranking-item';
+    div.innerHTML = `
+      <div class="ranking-pos ${posClass}">#${i + 1}</div>
+      <img src="${c.portada_url || 'icono.png'}" alt="">
+      <div class="info">
+        <strong>${escapeHtml(c.titulo)}</strong>
+        <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''}</div>
+        <div class="meta">
+          <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
+          <span class="stats">👁 ${c.vistas_semana || 0} esta semana · ❤ ${likesArr.length}</span>
+        </div>
+      </div>
+      <button class="play">▶</button>
+    `;
+    div.querySelector('.play').onclick = () => SP.play(c, top);
+    cont.appendChild(div);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
