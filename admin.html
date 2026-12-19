@@ -114,13 +114,19 @@
 
     <!-- PACKS TIENDA -->
     <div class="tab-content" id="tab-packs">
-      <h2 class="sec">Crear nuevo pack</h2>
-      <input class="campo" id="pk-nombre" placeholder="Nombre del pack (ej: Pack 4)">
-      <input class="campo" id="pk-mb" type="number" placeholder="MB de espacio (ej: 100)">
-      <input class="campo" id="pk-precio" type="number" step="0.01" placeholder="Precio en $ (ej: 8)">
-      <input class="campo" id="pk-promo" placeholder="Promoción (ej: Destacado 1 semana)">
-      <button class="btn-full" onclick="crearPack()">Crear pack</button>
-      <h2 class="sec">Packs actuales</h2>
+      <h2 class="sec">Crear nuevo pack / oferta</h2>
+      <select class="campo" id="pk-categoria">
+        <option value="espacio">💾 Pack de Espacio (Artistas)</option>
+        <option value="promocion">🔥 Promoción (Artistas)</option>
+        <option value="anunciante">📢 Anunciante / Empresa</option>
+      </select>
+      <input class="campo" id="pk-nombre" placeholder="Nombre (ej: Pack 50 MB)">
+      <input class="campo" id="pk-mb" type="number" placeholder="MB de espacio (0 si no da MB)">
+      <input class="campo" id="pk-cup" type="number" placeholder="Precio en CUP">
+      <input class="campo" id="pk-usd" type="number" step="0.01" placeholder="Precio en USD (opcional)">
+      <input class="campo" id="pk-promo" placeholder="Descripción / Promoción">
+      <button class="btn-full" onclick="crearPack()">Crear pack / oferta</button>
+      <h2 class="sec">Ofertas actuales</h2>
       <div id="lista-packs"></div>
     </div>
 
@@ -285,10 +291,10 @@ function llenarSelects() {
   document.getElementById('sb-artista').innerHTML = opts;
   document.getElementById('sb-genero').innerHTML = GENEROS.map(g => `<option>${g}</option>`).join('');
   document.getElementById('pg-pack-select').innerHTML = '<option value="">-- Elegir pack --</option>' +
-    packs.filter(p => p.activo).map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} (+${p.mb} MB · $${p.precio})</option>`).join('');
+    packs.filter(p => p.activo).map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} (+${p.mb} MB · ${p.precio_cup || 0} CUP)</option>`).join('');
 }
 
-// ===== PACKS TIENDA =====
+// ===== PACKS =====
 function renderPacks() {
   const cont = document.getElementById('lista-packs');
   cont.innerHTML = '';
@@ -296,13 +302,14 @@ function renderPacks() {
     cont.innerHTML = '<p style="color:var(--muted);">No hay packs creados.</p>';
     return;
   }
+  const catNombre = { espacio: '💾 Espacio', promocion: '🔥 Promoción', anunciante: '📢 Anunciante' };
   packs.forEach(p => {
     const div = document.createElement('div');
     div.className = 'item';
     div.innerHTML = `
       <div class="info">
-        <strong>🛒 ${escapeHtml(p.nombre)} — +${p.mb} MB · $${p.precio} ${p.activo ? '' : '<span class="badge bloq">INACTIVO</span>'}</strong>
-        <small>${escapeHtml(p.promo || 'Sin promoción')}</small>
+        <strong>${catNombre[p.categoria] || ''} · ${escapeHtml(p.nombre)} ${p.activo ? '' : '<span class="badge bloq">INACTIVO</span>'}</strong>
+        <small>${p.precio_cup || 0} CUP ${p.precio_usd ? '· $'+p.precio_usd+' USD' : ''} ${p.mb > 0 ? '· +'+p.mb+' MB' : ''} · ${escapeHtml(p.promo || '')}</small>
       </div>
       <div class="acciones">
         <button class="${p.activo ? 'on' : ''}" onclick="togglePack('${p.id}')">${p.activo ? 'Activo' : 'Inactivo'}</button>
@@ -315,21 +322,24 @@ function renderPacks() {
 }
 
 async function crearPack() {
+  const categoria = document.getElementById('pk-categoria').value;
   const nombre = document.getElementById('pk-nombre').value.trim();
   const mb = parseInt(document.getElementById('pk-mb').value) || 0;
-  const precio = parseFloat(document.getElementById('pk-precio').value) || 0;
+  const precio_cup = parseFloat(document.getElementById('pk-cup').value) || 0;
+  const precio_usd = parseFloat(document.getElementById('pk-usd').value) || 0;
   const promo = document.getElementById('pk-promo').value.trim();
 
   if (!nombre) return toast('Ponle un nombre al pack', 'error');
 
   const { error } = await window.supabaseClient.from('packs').insert({
-    nombre, mb, precio, promo: promo || null
+    nombre, categoria, mb, precio: precio_usd, precio_cup, precio_usd, promo: promo || null
   });
   if (error) return toast(error.message, 'error');
 
   document.getElementById('pk-nombre').value = '';
   document.getElementById('pk-mb').value = '';
-  document.getElementById('pk-precio').value = '';
+  document.getElementById('pk-cup').value = '';
+  document.getElementById('pk-usd').value = '';
   document.getElementById('pk-promo').value = '';
   toast('Pack creado ✅');
   await cargarDatos();
@@ -339,31 +349,30 @@ async function togglePack(id) {
   const p = packs.find(x => x.id === id);
   if (!p) return;
   await window.supabaseClient.from('packs').update({ activo: !p.activo }).eq('id', id);
-  toast('Estado del pack actualizado');
+  toast('Estado actualizado');
   await cargarDatos();
 }
 
 async function editarPack(id) {
   const p = packs.find(x => x.id === id);
   if (!p) return;
-  const nombre = prompt('Nombre del pack:', p.nombre);
-  if (nombre === null) return;
-  const mb = prompt('MB de espacio:', p.mb);
-  if (mb === null) return;
-  const precio = prompt('Precio ($):', p.precio);
-  if (precio === null) return;
-  const promo = prompt('Promoción:', p.promo || '');
-  if (promo === null) return;
+  const nombre = prompt('Nombre:', p.nombre); if (nombre === null) return;
+  const mb = prompt('MB:', p.mb); if (mb === null) return;
+  const cup = prompt('Precio CUP:', p.precio_cup || 0); if (cup === null) return;
+  const usd = prompt('Precio USD (0 si no):', p.precio_usd || 0); if (usd === null) return;
+  const promo = prompt('Descripción:', p.promo || ''); if (promo === null) return;
 
   await window.supabaseClient.from('packs').update({
-    nombre: nombre.trim(), mb: parseInt(mb) || 0, precio: parseFloat(precio) || 0, promo: promo.trim() || null
+    nombre: nombre.trim(), mb: parseInt(mb) || 0,
+    precio_cup: parseFloat(cup) || 0, precio_usd: parseFloat(usd) || 0,
+    promo: promo.trim() || null
   }).eq('id', id);
   toast('Pack actualizado');
   await cargarDatos();
 }
 
 async function eliminarPack(id) {
-  if (!confirm('¿Eliminar este pack de la tienda?')) return;
+  if (!confirm('¿Eliminar este pack?')) return;
   await window.supabaseClient.from('packs').delete().eq('id', id);
   toast('Pack eliminado');
   await cargarDatos();
@@ -375,7 +384,7 @@ function autoRellenarPack() {
   const p = packs.find(x => x.id === id);
   if (!p) return;
   document.getElementById('pg-pack').value = p.nombre;
-  document.getElementById('pg-monto').value = p.precio;
+  document.getElementById('pg-monto').value = p.precio_usd || p.precio_cup || 0;
   document.getElementById('pg-mb').value = p.mb;
 }
 
@@ -408,29 +417,4 @@ function renderArtistas(lista) {
         <button onclick="cambiarInsignia('${a.id}')">🏅 Insignia</button>
         <button onclick="ajustarEspacio('${a.id}')">💾 +MB</button>
         <button onclick="toggleBloqueo('${a.id}')">${a.bloqueado ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
-        <button onclick="toggleAdmin('${a.id}')">${a.rol === 'admin' ? '👤 Quitar admin' : '🔑 Hacer admin'}</button>
-        <button class="danger" onclick="eliminarArtista('${a.id}')">🗑 Eliminar</button>
-      </div>
-    `;
-    cont.appendChild(div);
-  });
-}
-
-// ===== CANCIONES =====
-function renderCanciones(lista) {
-  const cont = document.getElementById('lista-canciones');
-  cont.innerHTML = '';
-  if (!lista.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin canciones.</p>'; return; }
-
-  lista.forEach(c => {
-    const numLikes = likes.filter(l => l.cancion_id === c.id).length;
-    const div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML = `
-      <div class="row">
-        <img src="${c.portada_url || 'icono.png'}" alt="">
-        <div class="info">
-          <strong>
-            ${escapeHtml(c.titulo)}
-            ${!c.aprobada ? '<span class="badge pendiente">PENDIENTE</span>' : ''}
-            ${c.bloqueada ? '<spa
+        <button onclick="toggleAdmin('${a.id}')">${a.
