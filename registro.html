@@ -16,8 +16,11 @@
     <button id="btn-tema" class="btn-tema">☀️</button>
   </div>
   <div class="navbar-links">
-    <a href="index.html">Inicio</a>
-    <a href="#" class="activo">Registro</a>
+    <a href="index.html">🏠 Inicio</a>
+    <a href="artistas.html">🎤 Artistas</a>
+    <a href="charts.html">🏆 Charts</a>
+    <a href="canciones.html">🎵 Canciones</a>
+    <a href="#" class="activo">🔑 Cuenta</a>
   </div>
 </nav>
 
@@ -58,34 +61,19 @@
 <script src="core.js"></script>
 <script>
 initTema();
-
 const msg = document.getElementById('msg');
 const msgLogin = document.getElementById('msg-login');
 
 document.getElementById('form-registro').onsubmit = async (e) => {
   e.preventDefault();
-  msg.className = 'msg';
-  msg.textContent = 'Creando cuenta...';
+  msg.className = 'msg'; msg.textContent = 'Creando cuenta...';
 
   const email = document.getElementById('email').value.trim();
   const pass = document.getElementById('pass').value;
 
-  const { data, error } = await window.supabaseClient.auth.signUp({
-    email,
-    password: pass
-  });
-
-  if (error) {
-    msg.className = 'msg error';
-    msg.textContent = error.message;
-    return;
-  }
-
-  if (!data.user) {
-    msg.className = 'msg error';
-    msg.textContent = 'Error creando usuario';
-    return;
-  }
+  const { data, error } = await window.supabaseClient.auth.signUp({ email, password: pass });
+  if (error) { msg.className = 'msg error'; msg.textContent = error.message; return; }
+  if (!data.user) { msg.className = 'msg error'; msg.textContent = 'Error creando usuario'; return; }
 
   const { error: errPerfil } = await window.supabaseClient.from('perfiles').insert({
     id: data.user.id,
@@ -93,31 +81,17 @@ document.getElementById('form-registro').onsubmit = async (e) => {
     nombre_artista: document.getElementById('nombre-artista').value.trim(),
     edad: parseInt(document.getElementById('edad').value)
   });
+  if (errPerfil) { msg.className = 'msg error'; msg.textContent = errPerfil.message; return; }
 
-  if (errPerfil) {
-    msg.className = 'msg error';
-    msg.textContent = errPerfil.message;
-    return;
-  }
+  if (data.session) localStorage.setItem('sp_user_id', data.user.id);
 
-  // Guardar ID local si ya inició sesión
-  if (data.session) {
-    localStorage.setItem('sp_user_id', data.user.id);
-  }
-
-  // Aplicar referido si viene ?ref=ID
   const params = new URLSearchParams(location.search);
   const ref = params.get('ref');
   if (ref && ref !== data.user.id) {
     try {
-      await window.supabaseClient.rpc('aplicar_referido', {
-        p_nuevo: data.user.id,
-        p_ref: ref
-      });
+      await window.supabaseClient.rpc('aplicar_referido', { p_nuevo: data.user.id, p_ref: ref });
       toast('🎁 ¡Bienvenido! Tú y tu invitador ganaron +10 MB');
-    } catch (e) {
-      console.log('Error aplicando referido:', e);
-    }
+    } catch (e) { console.log('Error aplicando referido:', e); }
   }
 
   msg.className = 'msg ok';
@@ -128,24 +102,15 @@ document.getElementById('form-registro').onsubmit = async (e) => {
 
 document.getElementById('form-login').onsubmit = async (e) => {
   e.preventDefault();
-  msgLogin.className = 'msg';
-  msgLogin.textContent = 'Ingresando...';
+  msgLogin.className = 'msg'; msgLogin.textContent = 'Ingresando...';
 
   const { data, error } = await window.supabaseClient.auth.signInWithPassword({
     email: document.getElementById('login-email').value.trim(),
     password: document.getElementById('login-pass').value
   });
+  if (error) { msgLogin.className = 'msg error'; msgLogin.textContent = error.message; return; }
 
-  if (error) {
-    msgLogin.className = 'msg error';
-    msgLogin.textContent = error.message;
-    return;
-  }
-
-  if (data.user) {
-    localStorage.setItem('sp_user_id', data.user.id);
-  }
-
+  if (data.user) localStorage.setItem('sp_user_id', data.user.id);
   toast('Bienvenido 👋');
   location.href = 'panel.html';
 };
