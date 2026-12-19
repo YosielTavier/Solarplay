@@ -12,15 +12,11 @@
   margin-bottom: 16px; padding-bottom: 4px;
 }
 .generos-tabs button {
-  flex-shrink: 0;
-  background: var(--input); color: var(--muted);
+  flex-shrink: 0; background: var(--input); color: var(--muted);
   border: none; padding: 9px 16px; border-radius: 20px;
-  font-size: .82rem; white-space: nowrap; cursor: pointer;
-  font-weight: 600;
+  font-size: .82rem; white-space: nowrap; cursor: pointer; font-weight: 600;
 }
-.generos-tabs button.activo {
-  background: var(--accent); color: #000;
-}
+.generos-tabs button.activo { background: var(--accent); color: #000; }
 .contador { color: var(--muted); font-size: .85rem; margin-bottom: 12px; }
 </style>
 </head>
@@ -34,7 +30,7 @@
   </div>
   <div class="navbar-links">
     <a href="index.html">🏠 Inicio</a>
-    <a href="artista.html">🎤 Artistas</a>
+    <a href="artistas.html">🎤 Artistas</a>
     <a href="charts.html">🏆 Charts</a>
     <a href="canciones.html" class="activo">🎵 Canciones</a>
     <a href="panel.html">⬆ Subir</a>
@@ -52,14 +48,14 @@
     <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
   </div>
   <div class="p-controls">
-    <button id="btn-prev" title="Anterior">⏮</button>
+    <button id="btn-prev">⏮</button>
     <button id="btn-play-global">▶</button>
-    <button id="btn-next" title="Siguiente">⏭</button>
+    <button id="btn-next">⏭</button>
     <span class="p-time" id="time-cur">0:00</span>
     <input type="range" id="seek-global" min="0" max="100" value="0">
     <span class="p-time" id="time-dur">0:00</span>
-    <button id="btn-shuffle" title="Aleatorio">🔀</button>
-    <button id="btn-repeat" title="Repetir">🔁</button>
+    <button id="btn-shuffle">🔀</button>
+    <button id="btn-repeat">🔁</button>
   </div>
   <audio id="audio-global"></audio>
 </div>
