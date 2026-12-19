@@ -13,24 +13,14 @@
   display: flex; gap: 14px; align-items: center;
   margin-bottom: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.3);
 }
-.perfil-card img {
-  width: 72px; height: 72px; border-radius: 50%;
-  object-fit: cover; border: 3px solid rgba(255,255,255,.7);
-  background: #222; flex-shrink: 0;
-}
+.perfil-card img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,.7); background: #222; flex-shrink: 0; }
 .perfil-card .datos { flex: 1; min-width: 0; }
 .perfil-card h2 { margin: 0; font-size: 1.15rem; }
 .perfil-card .handle { font-size: .8rem; opacity: .9; margin-top: 2px; }
 .perfil-card .seguidores { font-size: .78rem; margin-top: 6px; opacity: .9; }
 
-.mini-stats {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  gap: 8px; margin-bottom: 14px;
-}
-.mini-stat {
-  background: var(--card); border-radius: 10px;
-  padding: 10px 6px; text-align: center;
-}
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.mini-stat { background: var(--card); border-radius: 10px; padding: 10px 6px; text-align: center; }
 .mini-stat strong { display: block; font-size: 1.1rem; color: var(--accent); }
 .mini-stat small { color: var(--muted); font-size: .7rem; }
 
@@ -42,24 +32,17 @@
   box-shadow: 0 4px 14px rgba(243,156,18,.4);
 }
 
-.tabs-panel {
-  display: flex; gap: 6px; overflow-x: auto;
-  margin-bottom: 16px; padding-bottom: 4px;
-}
+.tabs-panel { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
 .tabs-panel button {
   flex-shrink: 0; background: var(--input); color: var(--muted);
   border: none; padding: 9px 14px; border-radius: 20px;
-  font-size: .82rem; white-space: nowrap; cursor: pointer;
-  font-weight: 600;
+  font-size: .82rem; white-space: nowrap; cursor: pointer; font-weight: 600;
 }
-.tabs-panel button.activo {
-  background: var(--accent); color: #000;
-}
+.tabs-panel button.activo { background: var(--accent); color: #000; }
 
 .tab-panel { display: none; }
 .tab-panel.activo { display: block; animation: fadeIn .3s ease; }
 
-/* Modal tienda */
 #modal-tienda { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 99999; display: none; align-items: flex-end; }
 #modal-tienda .box { background: var(--bg2); width: 100%; max-height: 88vh; border-radius: 18px 18px 0 0; padding: 18px; overflow-y: auto; }
 .tienda-tabs { display: flex; gap: 8px; margin-bottom: 15px; }
@@ -83,8 +66,11 @@
     <button id="btn-tema" class="btn-tema">☀️</button>
   </div>
   <div class="navbar-links">
-    <a href="index.html">Inicio</a>
-    <a href="panel.html" class="activo">Mi panel</a>
+    <a href="index.html">🏠 Inicio</a>
+    <a href="artistas.html">🎤 Artistas</a>
+    <a href="charts.html">🏆 Charts</a>
+    <a href="canciones.html">🎵 Canciones</a>
+    <a href="panel.html" class="activo">⬆ Mi panel</a>
     <a href="#" id="btn-salir">Salir</a>
   </div>
 </nav>
@@ -96,8 +82,6 @@
   </div>
 
   <div id="panel-artista" style="display:none;">
-
-    <!-- TARJETA DE PERFIL COMPACTA -->
     <div class="perfil-card">
       <img id="mi-foto" src="icono.png" alt="">
       <div class="datos">
@@ -107,17 +91,14 @@
       </div>
     </div>
 
-    <!-- MINI ESTADÍSTICAS -->
     <div class="mini-stats">
       <div class="mini-stat"><strong id="ms-canciones">0</strong><small>Canciones</small></div>
       <div class="mini-stat"><strong id="ms-repros">0</strong><small>Reproducciones</small></div>
       <div class="mini-stat"><strong id="ms-likes">0</strong><small>Likes</small></div>
     </div>
 
-    <!-- BOTÓN TIENDA -->
     <button class="btn-tienda" onclick="abrirTienda()">🛒 Tienda SonoraPlay</button>
 
-    <!-- TABS -->
     <div class="tabs-panel">
       <button class="activo" data-tab="canciones">🎵 Mis canciones</button>
       <button data-tab="subir">⬆ Subir música</button>
@@ -126,7 +107,6 @@
       <button data-tab="invitar">🎁 Invitar amigos</button>
     </div>
 
-    <!-- TAB: MIS CANCIONES -->
     <div class="tab-panel activo" id="tab-canciones">
       <h2 class="sec">📀 Mis canciones</h2>
       <div id="mis-canciones"></div>
@@ -134,25 +114,17 @@
       <div id="espacio-info" style="color:var(--muted);margin-bottom:18px;"></div>
     </div>
 
-    <!-- TAB: SUBIR MÚSICA -->
     <div class="tab-panel" id="tab-subir">
       <h2 class="sec">🎵 Subir nueva canción</h2>
       <div class="form-box">
         <form id="form-subir">
-          <label>Título</label>
-          <input id="titulo" required>
-          <label>Nombre de artista</label>
-          <input id="nombre-artista-cancion" required>
-          <label>Compositor (opcional)</label>
-          <input id="compositor">
-          <label>Género</label>
-          <select id="genero" required></select>
-          <label>Año</label>
-          <input id="anio" type="number" value="2026" required>
-          <label>Portada</label>
-          <input id="portada" type="file" accept="image/*" required>
-          <label>Archivo MP3</label>
-          <input id="archivo" type="file" accept="audio/*" required>
+          <label>Título</label><input id="titulo" required>
+          <label>Nombre de artista</label><input id="nombre-artista-cancion" required>
+          <label>Compositor (opcional)</label><input id="compositor">
+          <label>Género</label><select id="genero" required></select>
+          <label>Año</label><input id="anio" type="number" value="2026" required>
+          <label>Portada</label><input id="portada" type="file" accept="image/*" required>
+          <label>Archivo MP3</label><input id="archivo" type="file" accept="audio/*" required>
           <label><input id="permitir" type="checkbox" checked> Permitir descarga</label>
           <button type="submit" id="btn-subir">Subir canción</button>
           <div class="msg" id="msg-subir"></div>
@@ -160,7 +132,6 @@
       </div>
     </div>
 
-    <!-- TAB: ESTADÍSTICAS -->
     <div class="tab-panel" id="tab-estadisticas">
       <h2 class="sec">📊 Reproducciones por canción</h2>
       <div id="grafico-canciones"></div>
@@ -168,23 +139,17 @@
       <div id="origen-oyentes" class="form-box">Cargando...</div>
     </div>
 
-    <!-- TAB: EDITAR PERFIL -->
     <div class="tab-panel" id="tab-perfil">
       <h2 class="sec">👤 Editar mi perfil</h2>
       <div class="form-box">
-        <label>Foto de perfil</label>
-        <input id="foto-input" type="file" accept="image/*">
-        <label>Biografía</label>
-        <textarea id="bio-input" rows="2" placeholder="Cuéntale a tus oyentes quién eres..."></textarea>
-        <label>Instagram (sin @)</label>
-        <input id="ig-input" placeholder="tu_usuario">
-        <label>TikTok (sin @)</label>
-        <input id="tt-input" placeholder="tu_usuario">
+        <label>Foto de perfil</label><input id="foto-input" type="file" accept="image/*">
+        <label>Biografía</label><textarea id="bio-input" rows="2" placeholder="Cuéntale a tus oyentes quién eres..."></textarea>
+        <label>Instagram (sin @)</label><input id="ig-input" placeholder="tu_usuario">
+        <label>TikTok (sin @)</label><input id="tt-input" placeholder="tu_usuario">
         <button class="btn" id="btn-guardar-perfil">Guardar perfil</button>
       </div>
     </div>
 
-    <!-- TAB: INVITAR AMIGOS -->
     <div class="tab-panel" id="tab-invitar">
       <h2 class="sec">🎁 Invitar amigos (+10 MB para ambos)</h2>
       <div class="form-box">
@@ -193,30 +158,25 @@
         <button class="btn" id="btn-copiar-ref" style="margin-top:0;">📋 Copiar enlace</button>
       </div>
     </div>
-
   </div>
 </main>
 
-<!-- MODAL TIENDA -->
 <div id="modal-tienda">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <strong style="font-size:1.1rem;color:var(--accent);">🛒 Tienda SonoraPlay</strong>
       <button onclick="cerrarTienda()" style="background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;">✕</button>
     </div>
-
     <div class="tienda-tabs">
       <button id="tab-btn-artistas" class="activo" onclick="cambiarTabTienda('artistas')">🎤 Para Artistas</button>
       <button id="tab-btn-anunciantes" onclick="cambiarTabTienda('anunciantes')">📢 Para Anunciantes</button>
     </div>
-
     <div id="tienda-contenido-artistas">
       <h3 style="color:var(--accent);margin:12px 0 8px;">💾 Packs de Espacio</h3>
       <div id="tienda-espacio"></div>
       <h3 style="color:#e67e22;margin:18px 0 8px;">🔥 Promociones y Destacados</h3>
       <div id="tienda-promociones"></div>
     </div>
-
     <div id="tienda-contenido-anunciantes" style="display:none;">
       <h3 style="color:#3498db;margin:12px 0 8px;">📢 Publicidad y Diseño Gráfico</h3>
       <div id="tienda-anunciantes"></div>
@@ -317,7 +277,6 @@ async function init() {
     location.href = 'index.html';
   };
 
-  // Tabs
   document.querySelectorAll('.tabs-panel button').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.tabs-panel button').forEach(b => b.classList.remove('activo'));
@@ -341,9 +300,7 @@ function renderPerfilCard() {
 
 async function cargarSeguidores() {
   const { count } = await window.supabaseClient
-    .from('seguidores')
-    .select('*', { count: 'exact', head: true })
-    .eq('artista_id', usuarioId);
+    .from('seguidores').select('*', { count: 'exact', head: true }).eq('artista_id', usuarioId);
   document.getElementById('seguidores-artista').textContent = `👥 ${count || 0} seguidores`;
 }
 
@@ -422,19 +379,16 @@ async function cargarMisCanciones() {
   const { data } = await window.supabaseClient.from('canciones').select('*').eq('artista_id', usuarioId).order('creado_en', { ascending: false });
   const canciones = data || [];
 
-  // Mini stats
   const totalRepros = canciones.reduce((s, c) => s + (c.reproducciones || 0), 0);
   document.getElementById('ms-canciones').textContent = canciones.length;
   document.getElementById('ms-repros').textContent = totalRepros;
 
-  // Likes totales
   const { data: likes } = await window.supabaseClient.from('likes').select('cancion_id');
   const likesCount = {};
   (likes || []).forEach(l => { likesCount[l.cancion_id] = (likesCount[l.cancion_id] || 0) + 1; });
   const totalLikes = canciones.reduce((s, c) => s + (likesCount[c.id] || 0), 0);
   document.getElementById('ms-likes').textContent = totalLikes;
 
-  // Gráfico
   const contG = document.getElementById('grafico-canciones');
   contG.innerHTML = '';
   if (!canciones.length) {
@@ -457,7 +411,6 @@ async function cargarMisCanciones() {
     });
   }
 
-  // Origen
   const { data: logs } = await window.supabaseClient.from('reproducciones_log').select('origen').eq('artista_id', usuarioId);
   const origenes = {};
   (logs || []).forEach(l => { const o = l.origen || 'directo'; origenes[o] = (origenes[o] || 0) + 1; });
@@ -467,7 +420,6 @@ async function cargarMisCanciones() {
     ? entries.map(([o, n]) => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>🌐 ${escapeHtml(o)}</span><strong>${n}</strong></div>`).join('')
     : 'Aún no hay datos de origen.';
 
-  // Lista mis canciones
   const cont = document.getElementById('mis-canciones');
   cont.innerHTML = '';
   let mbUsados = 0;
