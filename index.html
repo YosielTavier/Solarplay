@@ -7,47 +7,33 @@
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="core.css">
 <style>
-/* ==== NAVBAR PROFESIONAL ==== */
 .navbar-top { padding: 4px 0; }
 .navbar-top h1 {
-  font-size: 1.35rem;
-  letter-spacing: .5px;
-  font-weight: 800;
+  font-size: 1.35rem; letter-spacing: .5px; font-weight: 800;
   background: linear-gradient(90deg, #1db954, #0d6e33);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
 body.claro .navbar-top h1 {
   background: linear-gradient(90deg, #0f9d58, #0b7a43);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.navbar-links a {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-weight: 600;
-}
-.navbar-links a.activo {
-  box-shadow: 0 0 0 2px rgba(29,185,84,.35);
-}
+.navbar-links a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.navbar-links a.activo { box-shadow: 0 0 0 2px rgba(29,185,84,.35); }
 
-/* ==== HERO BANNER ==== */
 .hero {
   background: linear-gradient(135deg, var(--accent), var(--accent2));
   border-radius: 18px; padding: 20px 18px; margin-bottom: 18px;
-  color: #fff; text-align: center;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  color: #fff; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3);
 }
 .hero h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 800; }
 .hero p { margin: 0 0 14px; font-size: .9rem; opacity: .92; }
 .hero .btn-hero {
   display: inline-block; background: #fff; color: #000;
-  padding: 10px 22px; border-radius: 25px;
-  font-weight: bold; text-decoration: none; font-size: .92rem;
+  padding: 10px 22px; border-radius: 25px; font-weight: bold;
+  text-decoration: none; font-size: .92rem;
   box-shadow: 0 4px 14px rgba(0,0,0,.3);
 }
-.hero .btn-hero:hover { transform: translateY(-2px); }
 
-/* ==== BUSCADOR ==== */
 .buscador-wrap { padding: 12px 15px; background: var(--bg2); border-bottom: 1px solid rgba(128,128,128,.15); }
 .buscador-wrap input {
   width: 100%; padding: 11px 16px; border-radius: 22px;
@@ -55,16 +41,61 @@ body.claro .navbar-top h1 {
 }
 .buscador-wrap input:focus { outline: 2px solid var(--accent); }
 
-/* ==== SECCIÓN TÍTULOS ==== */
 .sec-title {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; justify-content: space-between;
   color: var(--accent); font-size: 1.05rem; font-weight: 800;
   margin: 22px 0 12px;
 }
-.sec-title span.emoji { font-size: 1.2rem; }
+.sec-title > span { display: flex; align-items: center; gap: 6px; }
+.sec-title .ver-mas {
+  font-size: .78rem; color: var(--muted);
+  text-decoration: none; font-weight: 600;
+  background: var(--input); padding: 5px 10px; border-radius: 12px;
+}
+.sec-title .ver-mas:hover { background: var(--accent); color: #000; }
 
-/* ==== CARRUSEL ==== */
 .carrusel-seccion { padding: 4px 0 6px; }
+
+.fila-carrusel {
+  display: flex; gap: 12px; overflow-x: auto;
+  padding: 4px 0 10px; scroll-snap-type: x mandatory;
+}
+.fila-carrusel::-webkit-scrollbar { height: 4px; }
+.fila-carrusel::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+.mini-card {
+  min-width: 130px; max-width: 130px;
+  background: var(--card); border-radius: 12px; padding: 10px;
+  position: relative; scroll-snap-align: start; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 8px;
+  transition: transform .15s;
+}
+.mini-card:hover { transform: translateY(-4px); }
+.mini-card img {
+  width: 100%; aspect-ratio: 1/1; border-radius: 8px; object-fit: cover;
+}
+.mini-card .mini-info strong {
+  display: block; font-size: .82rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini-card .mini-info small {
+  color: var(--muted); font-size: .72rem;
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini-card .mini-play {
+  position: absolute; bottom: 55px; right: 14px;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent); color: #fff; border: none;
+  cursor: pointer; font-size: 1rem;
+  box-shadow: 0 3px 10px rgba(0,0,0,.4);
+}
+.mini-card .badge-rank {
+  position: absolute; top: 14px; left: 14px;
+  background: rgba(0,0,0,.85); color: var(--accent);
+  padding: 2px 8px; border-radius: 10px;
+  font-size: .65rem; font-weight: bold;
+}
+.vacio-mini { color: var(--muted); font-size: .85rem; padding: 15px 0; }
 </style>
 </head>
 <body>
@@ -78,7 +109,8 @@ body.claro .navbar-top h1 {
   <div class="navbar-links">
     <a href="index.html" class="activo">🏠 Inicio</a>
     <a href="artista.html">🎤 Artistas</a>
-    <a href="#top-semanal">🔥 Top</a>
+    <a href="charts.html">🏆 Charts</a>
+    <a href="canciones.html">🎵 Canciones</a>
     <a href="panel.html">⬆ Subir</a>
     <a href="registro.html" id="nav-cuenta">🔑 Entrar</a>
   </div>
@@ -88,7 +120,6 @@ body.claro .navbar-top h1 {
   <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género...">
 </div>
 
-<!-- REPRODUCTOR GLOBAL -->
 <div class="player-box">
   <div class="player-row">
     <img id="p-img" src="icono.png" alt="">
@@ -99,7 +130,9 @@ body.claro .navbar-top h1 {
     <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
   </div>
   <div class="p-controls">
+    <button id="btn-prev" title="Anterior">⏮</button>
     <button id="btn-play-global">▶</button>
+    <button id="btn-next" title="Siguiente">⏭</button>
     <span class="p-time" id="time-cur">0:00</span>
     <input type="range" id="seek-global" min="0" max="100" value="0">
     <span class="p-time" id="time-dur">0:00</span>
@@ -110,27 +143,58 @@ body.claro .navbar-top h1 {
 </div>
 
 <main>
-  <!-- HERO -->
   <div class="hero" id="hero">
     <h2>🎵 Tu música, tu público</h2>
     <p>Escucha lo nuevo, descubre artistas y sube tus canciones gratis.</p>
     <a href="panel.html" class="btn-hero">Subir mi música 🎤</a>
   </div>
 
-  <!-- BANNERS ADMIN -->
   <div id="banners"></div>
 
-  <!-- CARRUSEL -->
   <div class="carrusel-seccion">
     <div class="carrusel" id="carrusel"></div>
   </div>
 
-  <!-- TOP SEMANAL -->
-  <h2 class="sec-title" id="top-semanal"><span class="emoji">🔥</span> Top 10 de la Semana</h2>
-  <div id="top-semanal-lista"></div>
+  <h2 class="sec-title">
+    <span>🔥 Calientes · Top 5 más escuchadas</span>
+    <a href="charts.html" class="ver-mas">Ver ranking →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-calientes"></div>
 
-  <!-- TODAS LAS CANCIONES -->
-  <h2 class="sec-title"><span class="emoji">🎵</span> Todas las canciones</h2>
+  <h2 class="sec-title">
+    <span>🆕 Nuevas · Recién subidas</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-nuevas"></div>
+
+  <h2 class="sec-title">
+    <span>💬 Más comentadas</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-comentadas"></div>
+
+  <h2 class="sec-title">
+    <span>❤ Más likeadas</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-likeadas"></div>
+
+  <h2 class="sec-title">
+    <span>⬇ Más descargadas</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-descargadas"></div>
+
+  <h2 class="sec-title">
+    <span>📤 Más compartidas</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-compartidas"></div>
+
+  <h2 class="sec-title">
+    <span>🎵 Todas las canciones</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
   <div id="lista-canciones"></div>
 </main>
 
@@ -138,7 +202,7 @@ body.claro .navbar-top h1 {
 <script src="config.js"></script>
 <script src="core.js"></script>
 <script>
-let todas = [], likesMap = {}, dispositivo = getDeviceId();
+let todas = [], likesMap = {}, comentariosMap = {}, dispositivo = getDeviceId();
 
 const GENERO_COLOR = {
   'Reggaetón': 'genero-reggaeton', 'Reparto': 'genero-reparto',
@@ -150,23 +214,6 @@ const GENERO_COLOR = {
 };
 function claseGenero(g) { return GENERO_COLOR[g] || 'genero'; }
 
-function mostrarSkeletons() {
-  const cont = document.getElementById('lista-canciones');
-  cont.innerHTML = '';
-  for (let i = 0; i < 5; i++) {
-    const sk = document.createElement('div');
-    sk.className = 'skeleton-card';
-    sk.innerHTML = `
-      <div class="skeleton skeleton-img"></div>
-      <div class="skeleton-lines">
-        <div class="skeleton skeleton-line w-60"></div>
-        <div class="skeleton skeleton-line w-40"></div>
-        <div class="skeleton skeleton-line w-80"></div>
-      </div>`;
-    cont.appendChild(sk);
-  }
-}
-
 async function init() {
   initTema();
   SP.init();
@@ -174,16 +221,13 @@ async function init() {
   const params = new URLSearchParams(location.search);
   SP.origen = params.get('ref') || document.referrer || 'directo';
 
-  // Cambiar botón Entrar por Mi panel si hay sesión
   const { data: { session } } = await window.supabaseClient.auth.getSession();
   if (session) {
     const nav = document.getElementById('nav-cuenta');
     if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
     const heroBtn = document.querySelector('.hero .btn-hero');
-    if (heroBtn) { heroBtn.textContent = 'Ir a mi panel 👤'; }
+    if (heroBtn) heroBtn.textContent = 'Ir a mi panel 👤';
   }
-
-  mostrarSkeletons();
 
   try {
     const { data: banners } = await window.supabaseClient.from('banners').select('*').eq('activo', true);
@@ -206,15 +250,34 @@ async function init() {
     likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
   });
 
-  renderCarrusel();
-  renderTopSemanal();
-  renderLista(todas);
+  const { data: comentarios } = await window.supabaseClient.from('comentarios').select('cancion_id');
+  comentariosMap = {};
+  (comentarios || []).forEach(c => {
+    comentariosMap[c.cancion_id] = (comentariosMap[c.cancion_id] || 0) + 1;
+  });
 
-  const cId = params.get('cancion');
-  if (cId) {
-    const c = todas.find(x => x.id === cId);
-    if (c) SP.play(c, todas);
+  renderCarrusel();
+  renderFila('fila-calientes', topN('reproducciones', 5));
+  renderFila('fila-nuevas', topN('creado_en', 5));
+  renderFila('fila-comentadas', topComentadas(5));
+  renderFila('fila-likeadas', topLikes(5));
+  renderFila('fila-descargadas', topN('descargas', 5));
+  renderFila('fila-compartidas', topN('compartidos', 5));
+
+  renderLista(todas.slice(0, 6));
+}
+
+function topN(campo, n) {
+  if (campo === 'creado_en') {
+    return [...todas].sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en)).slice(0, n);
   }
+  return [...todas].sort((a, b) => (b[campo] || 0) - (a[campo] || 0)).slice(0, n);
+}
+function topLikes(n) {
+  return [...todas].sort((a, b) => (likesMap[b.id]?.length || 0) - (likesMap[a.id]?.length || 0)).slice(0, n);
+}
+function topComentadas(n) {
+  return [...todas].sort((a, b) => (comentariosMap[b.id] || 0) - (comentariosMap[a.id] || 0)).slice(0, n);
 }
 
 function renderBanners(banners) {
@@ -232,13 +295,8 @@ function renderBanners(banners) {
 
 function renderCarrusel() {
   if (!todas.length) return;
-  const populares = [...todas]
-    .sort((a, b) => ((b.reproducciones || 0) + (likesMap[b.id]?.length || 0) * 2)
-                  - ((a.reproducciones || 0) + (likesMap[a.id]?.length || 0) * 2))
-    .slice(0, 3);
-  const nuevas = [...todas]
-    .sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en))
-    .slice(0, 3);
+  const populares = topN('reproducciones', 3);
+  const nuevas = [...todas].sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en)).slice(0, 3);
   const destacadas = todas.filter(c => c.destacada_carrusel);
 
   const items = [
@@ -267,44 +325,31 @@ function renderCarrusel() {
       </div>
       <button class="carrusel-play">▶</button>
     `;
-    div.querySelector('button').onclick = () => {
-      SP.play(c, unicos);
-      if (c.artista_id) {
-        setTimeout(() => {
-          location.href = `artista.html?id=${c.artista_id}&cancion=${c.id}`;
-        }, 250);
-      }
-    };
+    div.querySelector('button').onclick = () => SP.play(c, unicos);
     cont.appendChild(div);
   });
 }
 
-function renderTopSemanal() {
-  const top = [...todas].sort((a, b) => (b.vistas_semana || 0) - (a.vistas_semana || 0)).slice(0, 10);
-  const cont = document.getElementById('top-semanal-lista');
+function renderFila(idCont, lista) {
+  const cont = document.getElementById(idCont);
   cont.innerHTML = '';
-  if (!top.length) {
-    cont.innerHTML = '<p style="color:var(--muted);">Aún sin datos esta semana.</p>';
+  if (!lista.length) {
+    cont.innerHTML = '<p class="vacio-mini">Aún no hay canciones aquí.</p>';
     return;
   }
-  top.forEach((c, i) => {
+  lista.forEach((c, i) => {
     const div = document.createElement('div');
-    div.className = 'cancion';
-    div.style.animationDelay = (i * 0.05) + 's';
+    div.className = 'mini-card';
     div.innerHTML = `
-      <div style="font-size:1.3rem;font-weight:bold;color:var(--accent);width:28px;">#${i + 1}</div>
+      <div class="badge-rank">#${i + 1}</div>
       <img src="${c.portada_url || 'icono.png'}" alt="">
-      <div class="info">
+      <div class="mini-info">
         <strong>${escapeHtml(c.titulo)}</strong>
-        <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''}</div>
-        <div class="meta">
-          <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
-          <span class="stats">👁 ${c.vistas_semana || 0} esta semana</span>
-        </div>
+        <small>${escapeHtml(c.perfiles?.nombre_artista || 'Artista')}</small>
       </div>
-      <div class="acciones"><button class="play-btn">▶</button></div>
+      <button class="mini-play">▶</button>
     `;
-    div.querySelector('.play-btn').onclick = () => SP.play(c, top);
+    div.querySelector('.mini-play').onclick = () => SP.play(c, lista);
     cont.appendChild(div);
   });
 }
@@ -327,18 +372,18 @@ function renderLista(lista) {
       <img src="${c.portada_url || 'icono.png'}" alt="">
       <div class="info">
         <strong>${escapeHtml(c.titulo)}</strong>
-        <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''} ${c.perfiles?.insignia ? `<span class="badge vip">${escapeHtml(c.perfiles.insignia)}</span>` : ''}</div>
+        <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''}</div>
         ${c.compositor ? `<div style="color:var(--muted);font-size:.74rem;">Comp: ${escapeHtml(c.compositor)}</div>` : ''}
         <div class="meta">
           <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
-          <span class="stats">👁 <span class="num-repro" data-n="${c.reproducciones || 0}">${c.reproducciones || 0}</span> · ❤ ${numLikes}</span>
+          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${numLikes}</span>
         </div>
       </div>
       <div class="acciones">
         <button class="like-btn ${dioLike ? 'liked' : ''}">${dioLike ? '❤' : '🤍'}</button>
         <button class="play-btn">▶</button>
         <button class="share-btn" title="Compartir">📤</button>
-        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${escapeHtml(c.titulo)}.mp3">⬇</a>` : ''}
+        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${escapeHtml(c.titulo)}.mp3" class="desc-btn">⬇</a>` : ''}
       </div>
     `;
     div.querySelector('.play-btn').onclick = () => SP.play(c, lista);
@@ -346,14 +391,14 @@ function renderLista(lista) {
       e.stopPropagation();
       await toggleLike(c.id, e.currentTarget, e);
     };
-    div.querySelector('.share-btn').onclick = () => compartir(
-      c.titulo,
-      `Escucha "${c.titulo}" en SonoraPlay:`,
-      `${location.origin}/index.html?cancion=${c.id}`
-    );
+    div.querySelector('.share-btn').onclick = async () => {
+      await SP.sumarCompartido(c.id);
+      compartir(c.titulo, `Escucha "${c.titulo}" en SonoraPlay:`, `${location.origin}/index.html?cancion=${c.id}`);
+    };
+    const descBtn = div.querySelector('.desc-btn');
+    if (descBtn) descBtn.onclick = () => SP.sumarDescarga(c.id);
     cont.appendChild(div);
   });
-  document.querySelectorAll('.num-repro').forEach(el => animarNumero(el, parseInt(el.dataset.n)));
 }
 
 function lanzarParticulaLike(e) {
@@ -379,9 +424,7 @@ async function toggleLike(cancionId, btn, evt) {
     await q;
   } else {
     await window.supabaseClient.from('likes').insert({
-      cancion_id: cancionId,
-      usuario_id: uid,
-      device_id: dispositivo
+      cancion_id: cancionId, usuario_id: uid, device_id: dispositivo
     });
     lanzarParticulaLike(evt);
   }
@@ -391,13 +434,13 @@ async function toggleLike(cancionId, btn, evt) {
     if (!likesMap[l.cancion_id]) likesMap[l.cancion_id] = [];
     likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
   });
-  renderLista(todas);
+  renderLista(todas.slice(0, 6));
   toast(yaLike ? 'Like quitado' : '❤ Like dado');
 }
 
 document.getElementById('buscador').oninput = (e) => {
   const q = e.target.value.toLowerCase().trim();
-  if (!q) return renderLista(todas);
+  if (!q) return renderLista(todas.slice(0, 6));
   renderLista(todas.filter(c =>
     (c.titulo || '').toLowerCase().includes(q) ||
     (c.genero || '').toLowerCase().includes(q) ||
