@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artistas - SonoraPlay</title>
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="stylesheet" href="core.css">
+<style>
+.artistas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.artista-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.artista-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+.artista-card img {
+  width: 80px; height: 80px; border-radius: 50%;
+  object-fit: cover; background: var(--input);
+  border: 3px solid var(--accent);
+  margin: 0 auto 8px;
+  display: block;
+}
+.artista-card strong {
+  display: block; font-size: .9rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.artista-card small {
+  color: var(--muted); font-size: .75rem;
+  display: block;
+}
+.badge-verified { color: #3498db; font-weight: bold; }
+.badge-insignia {
+  display: inline-block; padding: 2px 6px;
+  border-radius: 8px; font-size: .65rem;
+  font-weight: bold; margin-left: 4px;
+  background: #9b59b6; color: #fff;
+}
+.badge-top {
+  display: inline-block; padding: 2px 6px;
+  border-radius: 8px; font-size: .65rem;
+  font-weight: bold; margin-left: 4px;
+  background: #e67e22; color: #000;
+}
+.sin-datos {
+  text-align: center; color: var(--muted);
+  padding: 40px 10px;
+}
+.sec-title {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--accent); font-size: 1.1rem; font-weight: 800;
+  margin: 18px 0 6px;
+}
+.buscador-artista {
+  width: 100%; padding: 11px 16px;
+  border-radius: 22px; border: none;
+  background: var(--input); color: var(--text);
+  font-size: .92rem; margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-top">
+    <img src="icono.png" alt="SonoraPlay">
+    <h1>SonoraPlay</h1>
+    <button id="btn-tema" class="btn-tema">☀️</button>
+  </div>
+  <div class="navbar-links">
+    <a href="index.html">🏠 Inicio</a>
+    <a href="artistas.html" class="activo">🎤 Artistas</a>
+    <a href="charts.html">🏆 Charts</a>
+    <a href="canciones.html">🎵 Canciones</a>
+    <a href="panel.html">⬆ Subir</a>
+    <a href="registro.html" id="nav-cuenta">🔑 Entrar</a>
+  </div>
+</nav>
+
+<div class="player-box">
+  <div class="player-row">
+    <img id="p-img" src="icono.png" alt="">
+    <div class="p-info">
+      <strong id="p-titulo">Nada reproduciendo</strong>
+      <small id="p-artista"></small>
+    </div>
+    <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="p-controls">
+    <button id="btn-prev">⏮</button>
+    <button id="btn-play-global">▶</button>
+    <button id="btn-next">⏭</button>
+    <span class="p-time" id="time-cur">0:00</span>
+    <input type="range" id="seek-global" min="0" max="100" value="0">
+    <span class="p-time" id="time-dur">0:00</span>
+    <button id="btn-shuffle">🔀</button>
+    <button id="btn-repeat">🔁</button>
+  </div>
+  <audio id="audio-global"></audio>
+</div>
+
+<main>
+  <h2 class="sec-title">🎤 Todos los artistas</h2>
+  <input class="buscador-artista" id="buscador-artista" placeholder="🔍 Buscar artista...">
+  <p id="contador" style="color:var(--muted);font-size:.85rem;margin:4px 0 8px;"></p>
+  <div class="artistas-grid" id="lista-artistas"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+let artistas = [], cancionesCount = {};
+
+async function init() {
+  initTema();
+  SP.init();
+
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  if (session) {
+    const nav = document.getElementById('nav-cuenta');
+    if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
+  }
+
+  const { data, error } = await window.supabaseClient
+    .from('perfiles')
+    .select('*')
+    .order('creado_en', { ascending: false });
+
+  if (error) { console.error(error); return; }
+  artistas = data || [];
+
+  // Contar canciones por artista
+  const { data: canciones } = await window.supabaseClient
+    .from('canciones')
+    .select('artista_id')
+    .eq('aprobada', true);
+
+  cancionesCount = {};
+  (canciones || []).forEach(c => {
+    cancionesCount[c.artista_id] = (cancionesCount[c.artista_id] || 0) + 1;
+  });
+
+  renderArtistas(artistas);
+}
+
+function renderArtistas(lista) {
+  document.getElementById('contador').textContent =
+    `${lista.length} artista${lista.length === 1 ? '' : 's'}`;
+
+  const cont = document.getElementById('lista-artistas');
+  cont.innerHTML = '';
+
+  if (!lista.length) {
+    cont.innerHTML = '<p class="sin-datos" style="grid-column:1/-1;">No hay artistas.</p>';
+    return;
+  }
+
+  lista.forEach(a => {
+    const canciones = cancionesCount[a.id] || 0;
+    const card = document.createElement('a');
+    card.className = 'artista-card';
+    card.href = `artista.html?id=${a.id}`;
+    card.innerHTML = `
+      <img src="${a.foto_url || 'icono.png'}" alt="">
+      <strong>
+        ${escapeHtml(a.nombre_artista || 'Sin nombre')}
+        ${a.verificado ? '<span class="badge-verified">✔</span>' : ''}
+        ${a.insignia ? `<span class="badge-insignia">${escapeHtml(a.insignia)}</span>` : ''}
+        ${a.promocionado ? '<span class="badge-top">⭐</span>' : ''}
+      </strong>
+      <small>${canciones} canción${canciones === 1 ? '' : 'es'}</small>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+document.getElementById('buscador-artista').oninput = (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  if (!q) return renderArtistas(artistas);
+  renderArtistas(artistas.filter(a =>
+    (a.nombre_artista || '').toLowerCase().includes(q) ||
+    (a.nombre_real || '').toLowerCase().includes(q)
+  ));
+};
+
+init();
+</script>
+</body>
+</html>
