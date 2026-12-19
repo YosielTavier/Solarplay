@@ -38,11 +38,13 @@
 #modal-pl .box { background: var(--bg2); width: 100%; max-height: 80vh; border-radius: 18px 18px 0 0; padding: 18px; overflow-y: auto; }
 .pl-song { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: .85rem; }
 #error-box { display: none; background: #c0392b; color: #fff; padding: 12px; font-size: .82rem; z-index: 99999; }
+#diag-box { background: #0d1117; color: #7ee787; padding: 10px; font-size: 11px; font-family: monospace; margin-bottom: 10px; border-radius: 8px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 
 <div id="error-box"></div>
+<div id="diag-box">Cargando diagnóstico...</div>
 
 <nav class="navbar">
   <div class="navbar-top">
@@ -203,7 +205,6 @@
 <script src="config.js"></script>
 <script src="core.js"></script>
 <script>
-// ===== DETECTOR DE ERRORES VISIBLE =====
 function mostrarError(msg) {
   const box = document.getElementById('error-box');
   box.style.display = 'block';
@@ -211,6 +212,18 @@ function mostrarError(msg) {
 }
 window.addEventListener('error', (e) => {
   mostrarError(`JS: ${e.message} (${e.filename}:${e.lineno})`);
+});
+
+// Diagnóstico
+window.addEventListener('DOMContentLoaded', () => {
+  const d = document.getElementById('diag-box');
+  d.textContent =
+    'supabaseClient: ' + (typeof window.supabaseClient) + '\n' +
+    'SP: ' + (typeof SP) + '\n' +
+    'initTema: ' + (typeof initTema) + '\n' +
+    'escapeHtml: ' + (typeof escapeHtml) + '\n' +
+    'SUPABASE_URL: ' + (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : 'NO') + '\n' +
+    'CLOUDINARY_PRESET: ' + (typeof CLOUDINARY_PRESET !== 'undefined' ? CLOUDINARY_PRESET : 'NO');
 });
 
 let usuarioId = null;
@@ -255,11 +268,8 @@ async function cargarDatos() {
       window.supabaseClient.from('packs').select('*').order('creado_en', { ascending: true })
     ]);
 
-    // Comprobar errores por tabla
     const errores = [r1,r2,r3,r4,r5,r6,r7,r8,r9,r10].filter(r => r.error);
-    if (errores.length) {
-      errores.forEach(e => mostrarError('Tabla: ' + e.error.message));
-    }
+    if (errores.length) errores.forEach(e => mostrarError('Tabla: ' + e.error.message));
 
     artistas = r1.data || [];
     canciones = r2.data || [];
@@ -424,3 +434,577 @@ function renderArtistas(lista) {
         </div>
       </div>
       <div class="acciones">
+        <button onclick="togglePromocion('${a.id}')" class="${a.promocionado ? 'on' : ''}">⭐ ${a.promocionado ? 'Destacado' : 'Destacar'}</button>
+        <button onclick="toggleVerificado('${a.id}')" class="${a.verificado ? 'ok' : ''}">✔ ${a.verificado ? 'Verificado' : 'Verificar'}</button>
+        <button onclick="cambiarInsignia('${a.id}')">🏅 Insignia</button>
+        <button onclick="ajustarEspacio('${a.id}')">💾 +MB</button>
+        <button onclick="toggleBloqueo('${a.id}')">${a.bloqueado ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
+        <button onclick="toggleAdmin('${a.id}')">${a.rol === 'admin' ? '👤 Quitar admin' : '🔑 Hacer admin'}</button>
+        <button class="danger" onclick="eliminarArtista('${a.id}')">🗑 Eliminar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function renderCanciones(lista) {
+  const cont = document.getElementById('lista-canciones');
+  cont.innerHTML = '';
+  if (!lista.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin canciones.</p>'; return; }
+
+  lista.forEach(c => {
+    const numLikes = likes.filter(l => l.cancion_id === c.id).length;
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="row">
+        <img src="${c.portada_url || 'icono.png'}" alt="">
+        <div class="info">
+          <strong>
+            ${escapeHtml(c.titulo)}
+            ${!c.aprobada ? '<span class="badge pendiente">PENDIENTE</span>' : ''}
+            ${c.bloqueada ? '<span class="badge bloq">BLOQUEADA</span>' : ''}
+          </strong>
+          <small>${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} · ${escapeHtml(c.genero || '')} · 👁 ${c.reproducciones || 0} · ❤ ${numLikes}</small>
+        </div>
+      </div>
+      <div class="acciones">
+        <button onclick="toggleCarrusel('${c.id}')" class="${c.destacada_carrusel ? 'on' : ''}">⭐ Carrusel</button>
+        <button onclick="toggleTop('${c.id}')" class="${c.top_manual ? 'on' : ''}">🔥 Top</button>
+        <button onclick="toggleAprobada('${c.id}')" class="${c.aprobada ? 'ok' : ''}">${c.aprobada ? '✅ Aprobada' : '⏳ Aprobar'}</button>
+        <button onclick="toggleBloqueada('${c.id}')">${c.bloqueada ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
+        <button onclick="editarRepros('${c.id}')">👁 Vistas</button>
+        <button onclick="editarCampo('${c.id}', 'titulo')">✏ Título</button>
+        <button onclick="editarCampo('${c.id}', 'genero')">✏ Género</button>
+        <button class="danger" onclick="eliminarCancion('${c.id}')">🗑 Eliminar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function renderPendientes() {
+  const cont = document.getElementById('lista-pendientes');
+  const pend = canciones.filter(c => !c.aprobada);
+  cont.innerHTML = '';
+  if (!pend.length) { cont.innerHTML = '<p style="color:var(--muted);">No hay canciones pendientes.</p>'; return; }
+  pend.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="row">
+        <img src="${c.portada_url || 'icono.png'}">
+        <div class="info"><strong>${escapeHtml(c.titulo)}</strong><small>${escapeHtml(c.perfiles?.nombre_artista || '')}</small></div>
+      </div>
+      <div class="acciones">
+        <button class="ok" onclick="aprobarCancion('${c.id}', true)">✅ Aprobar</button>
+        <button class="danger" onclick="aprobarCancion('${c.id}', false)">❌ Rechazar y borrar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function renderPlaylists() {
+  const cont = document.getElementById('lista-playlists');
+  cont.innerHTML = '';
+  if (!playlists.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin playlists.</p>'; return; }
+  playlists.forEach(p => {
+    const num = playlistCanciones.filter(pc => pc.playlist_id === p.id).length;
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="info">
+        <strong>📁 ${escapeHtml(p.nombre)} (${num} canciones)</strong>
+        <small>${escapeHtml(p.descripcion || '')}</small>
+      </div>
+      <div class="acciones">
+        <button class="ok" onclick="abrirModalPL('${p.id}')">🎵 Gestionar canciones</button>
+        <button class="danger" onclick="eliminarPlaylist('${p.id}')">🗑 Eliminar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+async function crearPlaylist() {
+  const nombre = document.getElementById('pl-nombre').value.trim();
+  const desc = document.getElementById('pl-desc').value.trim();
+  if (!nombre) return toast('Pon un nombre', 'error');
+  const { error } = await window.supabaseClient.from('playlists').insert({ nombre, descripcion: desc || null });
+  if (error) return mostrarError('crearPlaylist: ' + error.message);
+  document.getElementById('pl-nombre').value = '';
+  document.getElementById('pl-desc').value = '';
+  toast('Playlist creada');
+  await cargarDatos();
+}
+
+async function eliminarPlaylist(id) {
+  const p = playlists.find(x => x.id === id);
+  if (!confirm(`¿Eliminar playlist "${p?.nombre || ''}"?`)) return;
+  await window.supabaseClient.from('playlist_canciones').delete().eq('playlist_id', id);
+  await window.supabaseClient.from('playlists').delete().eq('id', id);
+  await cargarDatos();
+}
+
+function abrirModalPL(id) {
+  playlistActiva = playlists.find(p => p.id === id);
+  if (!playlistActiva) return;
+  document.getElementById('pl-modal-titulo').textContent = '📁 ' + playlistActiva.nombre;
+  document.getElementById('modal-pl').style.display = 'flex';
+  renderModalPL();
+}
+
+function cerrarModalPL() {
+  document.getElementById('modal-pl').style.display = 'none';
+  playlistActiva = null;
+}
+
+function renderModalPL() {
+  if (!playlistActiva) return;
+  const ids = playlistCanciones.filter(pc => pc.playlist_id === playlistActiva.id).map(pc => pc.cancion_id);
+  const cont = document.getElementById('pl-modal-lista');
+  cont.innerHTML = '';
+  const enPL = canciones.filter(c => ids.includes(c.id));
+  if (!enPL.length) cont.innerHTML = '<p style="color:var(--muted);">Playlist vacía.</p>';
+  enPL.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'pl-song';
+    d.innerHTML = `<span>${escapeHtml(c.titulo)}</span>
+      <button class="danger" onclick="quitarDePlaylist('${c.id}')">Quitar</button>`;
+    cont.appendChild(d);
+  });
+  const disp = canciones.filter(c => !ids.includes(c.id));
+  document.getElementById('pl-add-select').innerHTML = disp.map(c =>
+    `<option value="${c.id}">${escapeHtml(c.titulo)} — ${escapeHtml(c.perfiles?.nombre_artista || '')}</option>`
+  ).join('');
+}
+
+async function agregarCancionAPlaylist() {
+  if (!playlistActiva) return;
+  const cancionId = document.getElementById('pl-add-select').value;
+  if (!cancionId) return;
+  await window.supabaseClient.from('playlist_canciones').insert({ playlist_id: playlistActiva.id, cancion_id: cancionId });
+  await cargarDatos();
+  renderModalPL();
+}
+
+async function quitarDePlaylist(cancionId) {
+  if (!playlistActiva) return;
+  await window.supabaseClient.from('playlist_canciones').delete()
+    .eq('playlist_id', playlistActiva.id).eq('cancion_id', cancionId);
+  await cargarDatos();
+  renderModalPL();
+}
+
+function renderPagos() {
+  const cont = document.getElementById('lista-pagos');
+  cont.innerHTML = '';
+  if (!pagos.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin pagos.</p>'; return; }
+  pagos.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="info">
+        <strong>💰 ${escapeHtml(p.artista_nombre || '')} — ${escapeHtml(p.pack || '')} ($${p.monto || 0})</strong>
+        <small>${p.mb_sumar ? '+' + p.mb_sumar + ' MB · ' : ''}${escapeHtml(p.nota || '')}</small>
+      </div>
+      <div class="acciones">
+        <button class="danger" onclick="eliminarPago('${p.id}')">🗑</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+async function registrarPago() {
+  const artistaId = document.getElementById('pg-artista').value;
+  const pack = document.getElementById('pg-pack').value.trim();
+  const monto = parseFloat(document.getElementById('pg-monto').value);
+  const mb = parseInt(document.getElementById('pg-mb').value) || 0;
+  const nota = document.getElementById('pg-nota').value.trim();
+  const artista = artistas.find(a => a.id === artistaId);
+  if (!artista || !pack || isNaN(monto)) return toast('Completa artista, pack y monto', 'error');
+
+  await window.supabaseClient.from('pagos').insert({
+    artista_id: artistaId, artista_nombre: artista.nombre_artista,
+    pack, monto, mb_sumar: mb, nota: nota || null
+  });
+
+  if (mb > 0) {
+    await window.supabaseClient.from('perfiles').update({
+      espacio_extra_mb: (artista.espacio_extra_mb || 0) + mb
+    }).eq('id', artistaId);
+  }
+
+  document.getElementById('pg-pack').value = '';
+  document.getElementById('pg-monto').value = '';
+  document.getElementById('pg-mb').value = '';
+  document.getElementById('pg-nota').value = '';
+  toast('Pago registrado ✅');
+  await cargarDatos();
+}
+
+async function eliminarPago(id) {
+  if (!confirm('¿Eliminar pago?')) return;
+  await window.supabaseClient.from('pagos').delete().eq('id', id);
+  await cargarDatos();
+}
+
+function renderReportes() {
+  const cont = document.getElementById('lista-reportes');
+  cont.innerHTML = '';
+  if (!reportes.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin reportes.</p>'; return; }
+  reportes.forEach(r => {
+    const cancion = canciones.find(c => c.id === r.cancion_id);
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="info">
+        <strong>🚨 ${cancion ? escapeHtml(cancion.titulo) : 'Canción eliminada'}</strong>
+        <small>${escapeHtml(r.motivo || '')} ${r.resuelto ? '✅' : ''}</small>
+      </div>
+      <div class="acciones">
+        ${!r.resuelto ? `<button class="ok" onclick="marcarReporte('${r.id}')">✅ Resuelto</button>` : ''}
+        ${cancion ? `<button class="danger" onclick="eliminarCancion('${cancion.id}')">🗑 Eliminar canción</button>` : ''}
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+async function marcarReporte(id) {
+  await window.supabaseClient.from('reportes').update({ resuelto: true }).eq('id', id);
+  await cargarDatos();
+}
+
+function renderCupones() {
+  const cont = document.getElementById('lista-cupones');
+  cont.innerHTML = '';
+  if (!cupones.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin cupones.</p>'; return; }
+  cupones.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="info">
+        <strong>🎟 ${escapeHtml(c.codigo)} (+${c.mb_extra} MB)</strong>
+        <small>${c.activo ? 'Activo' : 'Inactivo'}</small>
+      </div>
+      <div class="acciones">
+        <button class="${c.activo ? 'on' : ''}" onclick="toggleCupon('${c.id}')">${c.activo ? 'Activo' : 'Activar'}</button>
+        <button class="danger" onclick="eliminarCupon('${c.id}')">🗑</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+async function crearCupon() {
+  const codigo = document.getElementById('cp-codigo').value.trim().toUpperCase();
+  const mb = parseInt(document.getElementById('cp-mb').value);
+  if (!codigo || !mb) return toast('Completa código y MB', 'error');
+  const { error } = await window.supabaseClient.from('cupones').insert({ codigo, mb_extra: mb });
+  if (error) return mostrarError('crearCupon: ' + error.message);
+  document.getElementById('cp-codigo').value = '';
+  document.getElementById('cp-mb').value = '';
+  toast('Cupón creado');
+  await cargarDatos();
+}
+
+async function toggleCupon(id) {
+  const c = cupones.find(x => x.id === id);
+  if (!c) return;
+  await window.supabaseClient.from('cupones').update({ activo: !c.activo }).eq('id', id);
+  await cargarDatos();
+}
+
+async function eliminarCupon(id) {
+  if (!confirm('¿Eliminar cupón?')) return;
+  await window.supabaseClient.from('cupones').delete().eq('id', id);
+  await cargarDatos();
+}
+
+function renderBanners() {
+  const cont = document.getElementById('lista-banners');
+  cont.innerHTML = '';
+  if (!banners.length) { cont.innerHTML = '<p style="color:var(--muted);">Sin banners.</p>'; return; }
+  banners.forEach(b => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `
+      <div class="row">
+        <img src="${b.imagen_url}">
+        <div class="info">
+          <strong>${escapeHtml(b.titulo || 'Banner')}</strong>
+          <small>${escapeHtml(b.enlace || '')} · ${b.activo ? 'Activo' : 'Inactivo'}</small>
+        </div>
+      </div>
+      <div class="acciones">
+        <button class="${b.activo ? 'on' : ''}" onclick="toggleBanner('${b.id}')">${b.activo ? 'Activo' : 'Activar'}</button>
+        <button class="danger" onclick="eliminarBanner('${b.id}')">🗑</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+async function crearBanner() {
+  const titulo = document.getElementById('bn-titulo').value.trim();
+  const img = document.getElementById('bn-img').value.trim();
+  const link = document.getElementById('bn-link').value.trim();
+  if (!img) return toast('Pon la URL de la imagen', 'error');
+  const { error } = await window.supabaseClient.from('banners').insert({
+    titulo: titulo || null, imagen_url: img, enlace: link || null
+  });
+  if (error) return mostrarError('crearBanner: ' + error.message);
+  document.getElementById('bn-titulo').value = '';
+  document.getElementById('bn-img').value = '';
+  document.getElementById('bn-link').value = '';
+  toast('Banner creado');
+  await cargarDatos();
+}
+
+async function toggleBanner(id) {
+  const b = banners.find(x => x.id === id);
+  if (!b) return;
+  await window.supabaseClient.from('banners').update({ activo: !b.activo }).eq('id', id);
+  await cargarDatos();
+}
+
+async function eliminarBanner(id) {
+  if (!confirm('¿Eliminar banner?')) return;
+  await window.supabaseClient.from('banners').delete().eq('id', id);
+  await cargarDatos();
+}
+
+async function togglePromocion(id) {
+  const a = artistas.find(x => x.id === id);
+  await window.supabaseClient.from('perfiles').update({ promocionado: !a.promocionado }).eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleVerificado(id) {
+  const a = artistas.find(x => x.id === id);
+  await window.supabaseClient.from('perfiles').update({ verificado: !a.verificado }).eq('id', id);
+  await cargarDatos();
+}
+
+async function cambiarInsignia(id) {
+  const a = artistas.find(x => x.id === id);
+  const nueva = prompt('Insignia (VIP, Fundador, etc. Vacío para quitar):', a.insignia || '');
+  if (nueva === null) return;
+  await window.supabaseClient.from('perfiles').update({ insignia: nueva.trim() || null }).eq('id', id);
+  await cargarDatos();
+}
+
+async function ajustarEspacio(id) {
+  const a = artistas.find(x => x.id === id);
+  const nuevo = prompt('MB extra para este artista:', a.espacio_extra_mb || 0);
+  if (nuevo === null) return;
+  await window.supabaseClient.from('perfiles').update({ espacio_extra_mb: parseInt(nuevo) || 0 }).eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleBloqueo(id) {
+  const a = artistas.find(x => x.id === id);
+  await window.supabaseClient.from('perfiles').update({ bloqueado: !a.bloqueado }).eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleAdmin(id) {
+  const a = artistas.find(x => x.id === id);
+  const nuevo = a.rol === 'admin' ? 'artista' : 'admin';
+  if (id === usuarioId && nuevo === 'artista' && !confirm('¿Quitarte como admin?')) return;
+  await window.supabaseClient.from('perfiles').update({ rol: nuevo }).eq('id', id);
+  await cargarDatos();
+}
+
+async function eliminarArtista(id) {
+  const a = artistas.find(x => x.id === id);
+  if (!confirm(`¿Eliminar a ${a?.nombre_artista || 'este artista'} y todas sus canciones?`)) return;
+  const { data: susCanciones } = await window.supabaseClient.from('canciones').select('id').eq('artista_id', id);
+  if (susCanciones?.length) {
+    const ids = susCanciones.map(c => c.id);
+    await window.supabaseClient.from('likes').delete().in('cancion_id', ids);
+    await window.supabaseClient.from('comentarios').delete().in('cancion_id', ids);
+    await window.supabaseClient.from('playlist_canciones').delete().in('cancion_id', ids);
+  }
+  await window.supabaseClient.from('canciones').delete().eq('artista_id', id);
+  await window.supabaseClient.from('perfiles').delete().eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleCarrusel(id) {
+  const c = canciones.find(x => x.id === id);
+  await window.supabaseClient.from('canciones').update({ destacada_carrusel: !c.destacada_carrusel }).eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleTop(id) {
+  const c = canciones.find(x => x.id === id);
+  await window.supabaseClient.from('canciones').update({ top_manual: !c.top_manual }).eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleAprobada(id) {
+  const c = canciones.find(x => x.id === id);
+  await window.supabaseClient.from('canciones').update({ aprobada: !c.aprobada }).eq('id', id);
+  await cargarDatos();
+}
+
+async function toggleBloqueada(id) {
+  const c = canciones.find(x => x.id === id);
+  await window.supabaseClient.from('canciones').update({ bloqueada: !c.bloqueada }).eq('id', id);
+  await cargarDatos();
+}
+
+async function editarRepros(id) {
+  const c = canciones.find(x => x.id === id);
+  const nuevo = prompt('Nuevo número de reproducciones:', c?.reproducciones || 0);
+  if (nuevo === null) return;
+  await window.supabaseClient.from('canciones').update({ reproducciones: parseInt(nuevo) || 0 }).eq('id', id);
+  await cargarDatos();
+}
+
+async function editarCampo(id, campo) {
+  const c = canciones.find(x => x.id === id);
+  const actual = c?.[campo] || '';
+  const nuevo = prompt(`Nuevo valor para ${campo}:`, actual);
+  if (nuevo === null) return;
+  const upd = {};
+  upd[campo] = nuevo.trim();
+  await window.supabaseClient.from('canciones').update(upd).eq('id', id);
+  await cargarDatos();
+}
+
+async function eliminarCancion(id) {
+  const c = canciones.find(x => x.id === id);
+  if (!confirm(`¿Eliminar "${c?.titulo || 'canción'}"?`)) return;
+  await window.supabaseClient.from('likes').delete().eq('cancion_id', id);
+  await window.supabaseClient.from('comentarios').delete().eq('cancion_id', id);
+  await window.supabaseClient.from('playlist_canciones').delete().eq('cancion_id', id);
+  await window.supabaseClient.from('canciones').delete().eq('id', id);
+  await cargarDatos();
+}
+
+async function aprobarCancion(id, aprobar) {
+  if (!aprobar) {
+    if (!confirm('¿Rechazar y borrar esta canción?')) return;
+    return eliminarCancion(id);
+  }
+  await window.supabaseClient.from('canciones').update({ aprobada: true }).eq('id', id);
+  await cargarDatos();
+}
+
+async function subirComoAdmin() {
+  const btn = document.getElementById('sb-btn');
+  const msg = document.getElementById('sb-msg');
+  btn.disabled = true;
+  msg.textContent = 'Subiendo portada...';
+
+  const artistaId = document.getElementById('sb-artista').value;
+  const titulo = document.getElementById('sb-titulo').value.trim();
+  const compositor = document.getElementById('sb-compositor').value.trim();
+  const genero = document.getElementById('sb-genero').value;
+  const anio = parseInt(document.getElementById('sb-anio').value) || 2026;
+  const portada = document.getElementById('sb-portada').files[0];
+  const audio = document.getElementById('sb-audio').files[0];
+
+  if (!artistaId || !titulo || !portada || !audio) {
+    msg.textContent = 'Faltan campos';
+    btn.disabled = false;
+    return;
+  }
+
+  try {
+    const mb = audio.size / (1024 * 1024);
+    const fd1 = new FormData(); fd1.append('file', portada); fd1.append('upload_preset', CLOUDINARY_PRESET);
+    const r1 = await fetch(CLOUDINARY_PORTADA_URL, { method: 'POST', body: fd1 });
+    const j1 = await r1.json();
+    if (!j1.secure_url) throw new Error('Error portada');
+
+    msg.textContent = 'Subiendo audio...';
+    const fd2 = new FormData(); fd2.append('file', audio); fd2.append('upload_preset', CLOUDINARY_PRESET);
+    const r2 = await fetch(CLOUDINARY_MUSICA_URL, { method: 'POST', body: fd2 });
+    const j2 = await r2.json();
+    if (!j2.secure_url) throw new Error('Error audio');
+
+    msg.textContent = 'Guardando...';
+    const { error } = await window.supabaseClient.from('canciones').insert({
+      artista_id: artistaId, titulo, genero, anio,
+      portada_url: j1.secure_url, audio_url: j2.secure_url,
+      archivo_mb: mb, compositor: compositor || null,
+      permitir_descarga: document.getElementById('sb-permitir').checked,
+      aprobada: true
+    });
+    if (error) throw error;
+
+    msg.textContent = '¡Canción subida! 🎉';
+    document.getElementById('sb-titulo').value = '';
+    document.getElementById('sb-compositor').value = '';
+    document.getElementById('sb-portada').value = '';
+    document.getElementById('sb-audio').value = '';
+    toast('Canción subida');
+    await cargarDatos();
+  } catch (e) {
+    msg.textContent = e.message;
+    mostrarError('subirComoAdmin: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function resetVistasSemana() {
+  if (!confirm('¿Poner a 0 las vistas semanales?')) return;
+  await window.supabaseClient.from('canciones')
+    .update({ vistas_semana: 0 })
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  toast('Top semanal reiniciado');
+  await cargarDatos();
+}
+
+async function borrarTodo() {
+  if (!confirm('⚠️ ¿Borrar TODAS las canciones?')) return;
+  await window.supabaseClient.from('likes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  await window.supabaseClient.from('comentarios').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  await window.supabaseClient.from('playlist_canciones').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  await window.supabaseClient.from('canciones').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+  toast('Canciones borradas');
+  await cargarDatos();
+}
+
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('activo'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('activo');
+  };
+});
+
+document.getElementById('buscar-artista').oninput = (e) => {
+  const q = e.target.value.toLowerCase();
+  renderArtistas(artistas.filter(a =>
+    (a.nombre_artista || '').toLowerCase().includes(q) ||
+    (a.nombre_real || '').toLowerCase().includes(q)
+  ));
+};
+
+document.getElementById('buscar-cancion').oninput = (e) => {
+  const q = e.target.value.toLowerCase();
+  renderCanciones(canciones.filter(c =>
+    (c.titulo || '').toLowerCase().includes(q) ||
+    (c.perfiles?.nombre_artista || '').toLowerCase().includes(q)
+  ));
+};
+
+document.getElementById('btn-salir').onclick = async (e) => {
+  e.preventDefault();
+  await window.supabaseClient.auth.signOut();
+  location.href = 'index.html';
+};
+
+init().catch(e => mostrarError('init: ' + e.message));
+</script>
+</body>
+</html>
