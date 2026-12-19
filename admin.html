@@ -296,8 +296,8 @@ async function cargarDatos() {
 function actualizarStats() {
   document.getElementById('stat-artistas').textContent = artistas.length;
   document.getElementById('stat-canciones').textContent = canciones.length;
-  document.getElementById('stat-repro').textContent = canciones.reduce((s, c) => s + (c.reproducciones || 0), 0);
-  document.getElementById('stat-likes').textContent = likes.length;
+  document.getElementById('stat-repro').textContent = formatoNum(canciones.reduce((s, c) => s + (c.reproducciones || 0), 0));
+  document.getElementById('stat-likes').textContent = formatoNum(likes.length);
   document.getElementById('stat-pagos').textContent = pagos.length;
   document.getElementById('stat-reportes').textContent = reportes.filter(r => !r.resuelto).length;
 }
@@ -476,7 +476,7 @@ function renderCanciones(lista) {
             ${!c.aprobada ? '<span class="badge pendiente">PENDIENTE</span>' : ''}
             ${c.bloqueada ? '<span class="badge bloq">BLOQUEADA</span>' : ''}
           </strong>
-          <small>${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} · ${escapeHtml(c.genero || '')} · 👁 ${c.reproducciones || 0} · ❤ ${numLikes}</small>
+          <small>${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} · ${escapeHtml(c.genero || '')} · 👁 ${formatoNum(c.reproducciones || 0)} · ❤ ${formatoNum(numLikes)}</small>
         </div>
       </div>
       <div class="acciones">
@@ -486,6 +486,7 @@ function renderCanciones(lista) {
         <button onclick="toggleBloqueada('${c.id}')">${c.bloqueada ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
         <button class="blue" onclick="sumarVistas('${c.id}')">👁 +Vistas</button>
         <button class="violet" onclick="sumarLikes('${c.id}')">❤ +Likes</button>
+        <button class="danger" onclick="resetLikes('${c.id}')">🔄 Reset likes</button>
         <button onclick="editarRepros('${c.id}')">✏ Vistas exactas</button>
         <button onclick="editarCampo('${c.id}', 'titulo')">✏ Título</button>
         <button onclick="editarCampo('${c.id}', 'genero')">✏ Género</button>
@@ -529,6 +530,20 @@ async function sumarLikes(cancionId) {
   const { error } = await window.supabaseClient.from('likes').insert(inserts);
   if (error) return mostrarError('Likes: ' + error.message);
   toast(`+${num} likes añadidos ✅`);
+  await cargarDatos();
+}
+
+async function resetLikes(cancionId) {
+  const c = canciones.find(x => x.id === cancionId);
+  if (!confirm(`¿Poner en 0 los likes de "${c?.titulo || 'esta canción'}"?`)) return;
+
+  const { error } = await window.supabaseClient
+    .from('likes')
+    .delete()
+    .eq('cancion_id', cancionId);
+
+  if (error) return mostrarError('Reset likes: ' + error.message);
+  toast('Likes reiniciados a 0 ✅');
   await cargarDatos();
 }
 
