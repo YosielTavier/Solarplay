@@ -51,10 +51,8 @@
       </div>
     </div>
 
-    <!-- Botón principal de la tienda -->
     <button class="btn" style="margin-bottom:20px;" onclick="abrirTienda()">🛒 Tienda SonoraPlay</button>
 
-    <!-- Perfil profesional -->
     <h2 class="sec">👤 Mi perfil de artista</h2>
     <div class="form-box">
       <label>Foto de perfil</label>
@@ -68,7 +66,6 @@
       <button class="btn" id="btn-guardar-perfil">Guardar perfil</button>
     </div>
 
-    <!-- Invitar amigos / referidos -->
     <h2 class="sec">🎁 Invitar amigos (+10 MB para ambos)</h2>
     <div class="form-box">
       <p style="font-size:.85rem;color:var(--muted);margin-bottom:8px;">Comparte tu enlace. Cuando un amigo se registre con él, ambos ganan +10 MB gratis.</p>
@@ -76,7 +73,6 @@
       <button class="btn" id="btn-copiar-ref" style="margin-top:0;">📋 Copiar enlace</button>
     </div>
 
-    <!-- Subir canción -->
     <h2 class="sec">🎵 Subir nueva canción</h2>
     <div class="form-box">
       <form id="form-subir">
@@ -100,7 +96,6 @@
       </form>
     </div>
 
-    <!-- Estadísticas -->
     <h2 class="sec">📊 Estadísticas de mis canciones</h2>
     <div id="grafico-canciones"></div>
 
@@ -115,7 +110,6 @@
   </div>
 </main>
 
-<!-- MODAL DE LA TIENDA -->
 <div id="modal-tienda">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -154,14 +148,11 @@ const btnSubir = document.getElementById('btn-subir');
 
 GENEROS.forEach(g => {
   const o = document.createElement('option');
-  o.value = g;
-  o.textContent = g;
+  o.value = g; o.textContent = g;
   selectGenero.appendChild(o);
 });
 
-let usuarioId = null;
-let perfil = null;
-let packsCache = [];
+let usuarioId = null, perfil = null, packsCache = [];
 
 function subirConProgreso(url, formData, onProgress, maxReintentos = 3) {
   return new Promise((resolve, reject) => {
@@ -171,9 +162,7 @@ function subirConProgreso(url, formData, onProgress, maxReintentos = 3) {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', url);
       xhr.timeout = 120000;
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
-      };
+      xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
       xhr.onload = () => {
         try {
           const r = JSON.parse(xhr.responseText);
@@ -203,8 +192,7 @@ async function init() {
   usuarioId = session.user.id;
   localStorage.setItem('sp_user_id', usuarioId);
 
-  const { data: p } = await window.supabaseClient
-    .from('perfiles').select('*').eq('id', usuarioId).single();
+  const { data: p } = await window.supabaseClient.from('perfiles').select('*').eq('id', usuarioId).single();
   perfil = p;
 
   noAuth.style.display = 'none';
@@ -213,7 +201,6 @@ async function init() {
   document.getElementById('saludo-artista').innerHTML =
     `Hola, ${escapeHtml(perfil?.nombre_artista || 'Artista')} ${perfil?.verificado ? '<span class="verified">✔</span>' : ''} ${perfil?.rol === 'admin' ? '<span class="badge admin">ADMIN</span>' : ''}`;
 
-  // Si es admin, añadir enlace Admin en el menú
   if (perfil?.rol === 'admin') {
     const navLinks = document.querySelector('.navbar-links');
     if (navLinks && !navLinks.querySelector('a[href="admin.html"]')) {
@@ -256,8 +243,7 @@ async function guardarPerfil() {
   if (file) {
     try {
       const fd = new FormData();
-      fd.append('file', file);
-      fd.append('upload_preset', CLOUDINARY_PRESET);
+      fd.append('file', file); fd.append('upload_preset', CLOUDINARY_PRESET);
       const r = await fetch(CLOUDINARY_PORTADA_URL, { method: 'POST', body: fd });
       const j = await r.json();
       if (j.secure_url) fotoUrl = j.secure_url;
@@ -279,10 +265,8 @@ async function guardarPerfil() {
   toast('Perfil actualizado ✅');
 }
 
-// ===== TIENDA =====
 async function cargarPacks() {
-  const { data } = await window.supabaseClient
-    .from('packs').select('*').eq('activo', true).order('precio_cup', { ascending: true });
+  const { data } = await window.supabaseClient.from('packs').select('*').eq('activo', true).order('precio_cup', { ascending: true });
   packsCache = data || [];
   renderTiendaPacks();
 }
@@ -307,20 +291,14 @@ function renderTiendaPacks() {
 
   document.getElementById('tienda-espacio').innerHTML =
     espacio.length ? espacio.map(p => htmlPack(p, '')).join('') : '<p style="color:var(--muted);">Sin packs de espacio.</p>';
-
   document.getElementById('tienda-promociones').innerHTML =
     promociones.length ? promociones.map(p => htmlPack(p, 'promo')).join('') : '<p style="color:var(--muted);">Sin promociones.</p>';
-
   document.getElementById('tienda-anunciantes').innerHTML =
     anunciantes.length ? anunciantes.map(p => htmlPack(p, 'anunciante')).join('') : '<p style="color:var(--muted);">Sin ofertas para anunciantes.</p>';
 }
 
-function abrirTienda() {
-  document.getElementById('modal-tienda').style.display = 'flex';
-}
-function cerrarTienda() {
-  document.getElementById('modal-tienda').style.display = 'none';
-}
+function abrirTienda() { document.getElementById('modal-tienda').style.display = 'flex'; }
+function cerrarTienda() { document.getElementById('modal-tienda').style.display = 'none'; }
 function cambiarTabTienda(tab) {
   document.getElementById('tab-btn-artistas').classList.toggle('activo', tab === 'artistas');
   document.getElementById('tab-btn-anunciantes').classList.toggle('activo', tab === 'anunciantes');
@@ -328,16 +306,10 @@ function cambiarTabTienda(tab) {
   document.getElementById('tienda-contenido-anunciantes').style.display = tab === 'anunciantes' ? 'block' : 'none';
 }
 
-// ===== MIS CANCIONES =====
 async function cargarMisCanciones() {
-  const { data } = await window.supabaseClient
-    .from('canciones').select('*')
-    .eq('artista_id', usuarioId)
-    .order('creado_en', { ascending: false });
-
+  const { data } = await window.supabaseClient.from('canciones').select('*').eq('artista_id', usuarioId).order('creado_en', { ascending: false });
   const canciones = data || [];
 
-  // Gráfico
   const contG = document.getElementById('grafico-canciones');
   contG.innerHTML = '';
   if (!canciones.length) {
@@ -360,22 +332,15 @@ async function cargarMisCanciones() {
     });
   }
 
-  // Origen de oyentes
-  const { data: logs } = await window.supabaseClient
-    .from('reproducciones_log').select('origen').eq('artista_id', usuarioId);
-
+  const { data: logs } = await window.supabaseClient.from('reproducciones_log').select('origen').eq('artista_id', usuarioId);
   const origenes = {};
-  (logs || []).forEach(l => {
-    const o = l.origen || 'directo';
-    origenes[o] = (origenes[o] || 0) + 1;
-  });
+  (logs || []).forEach(l => { const o = l.origen || 'directo'; origenes[o] = (origenes[o] || 0) + 1; });
   const contO = document.getElementById('origen-oyentes');
   const entries = Object.entries(origenes).sort((a, b) => b[1] - a[1]);
   contO.innerHTML = entries.length
     ? entries.map(([o, n]) => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>🌐 ${escapeHtml(o)}</span><strong>${n}</strong></div>`).join('')
     : 'Aún no hay datos de origen.';
 
-  // Lista mis canciones
   const { data: likes } = await window.supabaseClient.from('likes').select('cancion_id');
   const likesCount = {};
   (likes || []).forEach(l => { likesCount[l.cancion_id] = (likesCount[l.cancion_id] || 0) + 1; });
@@ -383,7 +348,6 @@ async function cargarMisCanciones() {
   const cont = document.getElementById('mis-canciones');
   cont.innerHTML = '';
   let mbUsados = 0;
-
   if (!canciones.length) cont.innerHTML = '<p style="color:var(--muted);">Aún no has subido canciones.</p>';
 
   canciones.forEach(c => {
@@ -418,8 +382,7 @@ document.getElementById('form-subir').onsubmit = async (e) => {
   const portada = document.getElementById('portada').files[0];
   const mb = archivo.size / (1024 * 1024);
 
-  const { data: misCanciones } = await window.supabaseClient
-    .from('canciones').select('archivo_mb').eq('artista_id', usuarioId);
+  const { data: misCanciones } = await window.supabaseClient.from('canciones').select('archivo_mb').eq('artista_id', usuarioId);
   const usado = (misCanciones || []).reduce((s, c) => s + Number(c.archivo_mb || 0), 0);
   const limite = LIMITE_GRATIS_MB + (perfil?.espacio_extra_mb || 0);
 
@@ -433,21 +396,17 @@ document.getElementById('form-subir').onsubmit = async (e) => {
   try {
     msgSubir.innerHTML = 'Subiendo portada... <div class="barra"><div id="barra-portada" class="barra-fill"></div></div>';
     const fdImg = new FormData();
-    fdImg.append('file', portada);
-    fdImg.append('upload_preset', CLOUDINARY_PRESET);
+    fdImg.append('file', portada); fdImg.append('upload_preset', CLOUDINARY_PRESET);
     const jImg = await subirConProgreso(CLOUDINARY_PORTADA_URL, fdImg, pct => {
-      const b = document.getElementById('barra-portada');
-      if (b) b.style.width = pct + '%';
+      const b = document.getElementById('barra-portada'); if (b) b.style.width = pct + '%';
     });
     if (!jImg.secure_url) throw new Error('Error subiendo portada');
 
     msgSubir.innerHTML = 'Subiendo audio... <div class="barra"><div id="barra-audio" class="barra-fill"></div></div>';
     const fdAudio = new FormData();
-    fdAudio.append('file', archivo);
-    fdAudio.append('upload_preset', CLOUDINARY_PRESET);
+    fdAudio.append('file', archivo); fdAudio.append('upload_preset', CLOUDINARY_PRESET);
     const jAudio = await subirConProgreso(CLOUDINARY_MUSICA_URL, fdAudio, pct => {
-      const b = document.getElementById('barra-audio');
-      if (b) b.style.width = pct + '%';
+      const b = document.getElementById('barra-audio'); if (b) b.style.width = pct + '%';
     });
     if (!jAudio.secure_url) throw new Error('Error subiendo audio');
 
@@ -471,4 +430,17 @@ document.getElementById('form-subir').onsubmit = async (e) => {
     toast('¡Canción subida! 🎉');
     document.getElementById('form-subir').reset();
     document.getElementById('nombre-artista-cancion').value = perfil?.nombre_artista || '';
-    await carga
+    await cargarMisCanciones();
+  } catch (err) {
+    msgSubir.className = 'msg error';
+    msgSubir.textContent = err.message;
+    toast(err.message, 'error');
+  } finally {
+    btnSubir.disabled = false;
+  }
+};
+
+init();
+</script>
+</body>
+</html>
