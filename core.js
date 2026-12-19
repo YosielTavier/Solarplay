@@ -37,7 +37,7 @@ function animarNumero(el, fin) {
   const t0 = performance.now();
   function paso(t) {
     const p = Math.min((t - t0) / dur, 1);
-    el.textContent = Math.floor(inicio + (fin - inicio) * p).toLocaleString();
+    el.textContent = formatoNum(Math.floor(inicio + (fin - inicio) * p));
     if (p < 1) requestAnimationFrame(paso);
   }
   requestAnimationFrame(paso);
@@ -49,6 +49,23 @@ async function compartir(titulo, texto, url) {
   }
   const wa = `https://wa.me/?text=${encodeURIComponent(texto + ' ' + url)}`;
   window.open(wa, '_blank');
+}
+
+// ========== FORMATEO DE NÚMEROS (estilo YouTube) ==========
+function formatoNum(n) {
+  if (n === null || n === undefined || isNaN(n)) return '0';
+  n = Number(n);
+  if (n < 1000) return String(n);
+  if (n < 1000000) {
+    const v = n / 1000;
+    return (v >= 100 ? Math.floor(v) : v.toFixed(1).replace(/\.0$/, '')) + 'K';
+  }
+  if (n < 1000000000) {
+    const v = n / 1000000;
+    return (v >= 100 ? Math.floor(v) : v.toFixed(1).replace(/\.0$/, '')) + 'M';
+  }
+  const v = n / 1000000000;
+  return (v >= 100 ? Math.floor(v) : v.toFixed(1).replace(/\.0$/, '')) + 'B';
 }
 
 // ========== TEMA ==========
@@ -126,7 +143,6 @@ const SP = {
     if (btnPrev) btnPrev.onclick = () => this.prev();
     if (btnNext) btnNext.onclick = () => this.next();
 
-    // === RESTAURAR SESIÓN ANTERIOR ===
     const saved = localStorage.getItem('sp_player_actual');
     const savedTime = parseFloat(localStorage.getItem('sp_player_time') || '0');
     const savedPlaying = localStorage.getItem('sp_player_playing') === '1';
