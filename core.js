@@ -77,7 +77,6 @@ const SP = {
   repeat: false,
   actual: null,
   origen: 'directo',
-  estabaSonando: false,
 
   init() {
     this.audio = document.getElementById('audio-global');
@@ -122,6 +121,11 @@ const SP = {
       };
     }
 
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    if (btnPrev) btnPrev.onclick = () => this.prev();
+    if (btnNext) btnNext.onclick = () => this.next();
+
     // === RESTAURAR SESIÓN ANTERIOR ===
     const saved = localStorage.getItem('sp_player_actual');
     const savedTime = parseFloat(localStorage.getItem('sp_player_time') || '0');
@@ -147,7 +151,6 @@ const SP = {
             this.audio.currentTime = savedTime;
           }
           if (savedPlaying) {
-            // Los navegadores bloquean autoplay sin gesto; mostramos botón "toca para continuar"
             this.audio.play().catch(() => {
               this.mostrarBotonReanudar();
             });
@@ -163,8 +166,6 @@ const SP = {
   },
 
   mostrarBotonReanudar() {
-    const pbox = document.querySelector('.player-box');
-    if (!pbox) return;
     if (document.getElementById('reanudar-tap')) return;
     const b = document.createElement('button');
     b.id = 'reanudar-tap';
@@ -258,5 +259,36 @@ const SP = {
     if (this.shuffle) this.idx = Math.floor(Math.random() * this.cola.length);
     else this.idx = (this.idx + 1) % this.cola.length;
     this.play(this.cola[this.idx], this.cola);
+  },
+
+  prev() {
+    if (!this.cola.length) return;
+    if (this.audio.currentTime > 3) {
+      this.audio.currentTime = 0;
+      this.audio.play();
+      return;
+    }
+    if (this.shuffle) this.idx = Math.floor(Math.random() * this.cola.length);
+    else this.idx = (this.idx - 1 + this.cola.length) % this.cola.length;
+    this.play(this.cola[this.idx], this.cola);
+  },
+
+  next() {
+    if (!this.cola.length) return;
+    if (this.shuffle) this.idx = Math.floor(Math.random() * this.cola.length);
+    else this.idx = (this.idx + 1) % this.cola.length;
+    this.play(this.cola[this.idx], this.cola);
+  },
+
+  async sumarDescarga(cancionId) {
+    try {
+      await window.supabaseClient.rpc('sumar_descarga', { p_cancion: cancionId });
+    } catch (e) {}
+  },
+
+  async sumarCompartido(cancionId) {
+    try {
+      await window.supabaseClient.rpc('sumar_compartido', { p_cancion: cancionId });
+    } catch (e) {}
   }
 };
