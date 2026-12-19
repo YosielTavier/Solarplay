@@ -37,9 +37,12 @@
 #modal-pl { position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 9999; display: none; align-items: flex-end; }
 #modal-pl .box { background: var(--bg2); width: 100%; max-height: 80vh; border-radius: 18px 18px 0 0; padding: 18px; overflow-y: auto; }
 .pl-song { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: .85rem; }
+#error-box { display: none; background: #c0392b; color: #fff; padding: 12px; font-size: .82rem; z-index: 99999; }
 </style>
 </head>
 <body>
+
+<div id="error-box"></div>
 
 <nav class="navbar">
   <div class="navbar-top">
@@ -84,25 +87,21 @@
       <button data-tab="sistema">⚙️ Sistema</button>
     </div>
 
-    <!-- ARTISTAS -->
     <div class="tab-content activo" id="tab-artistas">
       <input class="campo" id="buscar-artista" placeholder="Buscar artista...">
       <div id="lista-artistas"></div>
     </div>
 
-    <!-- CANCIONES -->
     <div class="tab-content" id="tab-canciones">
       <input class="campo" id="buscar-cancion" placeholder="Buscar canción...">
       <div id="lista-canciones"></div>
     </div>
 
-    <!-- PENDIENTES -->
     <div class="tab-content" id="tab-pendientes">
       <h2 class="sec">Canciones pendientes de aprobación</h2>
       <div id="lista-pendientes"></div>
     </div>
 
-    <!-- PLAYLISTS -->
     <div class="tab-content" id="tab-playlists">
       <h2 class="sec">Crear playlist</h2>
       <input class="campo" id="pl-nombre" placeholder="Nombre de la playlist">
@@ -112,7 +111,6 @@
       <div id="lista-playlists"></div>
     </div>
 
-    <!-- PACKS TIENDA -->
     <div class="tab-content" id="tab-packs">
       <h2 class="sec">Crear nuevo pack / oferta</h2>
       <select class="campo" id="pk-categoria">
@@ -130,12 +128,11 @@
       <div id="lista-packs"></div>
     </div>
 
-    <!-- PAGOS -->
     <div class="tab-content" id="tab-pagos">
       <h2 class="sec">Registrar pago / pack</h2>
       <select class="campo" id="pg-artista"></select>
       <select class="campo" id="pg-pack-select" onchange="autoRellenarPack()"></select>
-      <input class="campo" id="pg-pack" placeholder="Pack (ej: Pack 2)">
+      <input class="campo" id="pg-pack" placeholder="Pack (ej: Pack 50 MB)">
       <input class="campo" id="pg-monto" type="number" placeholder="Monto ($)">
       <input class="campo" id="pg-mb" type="number" placeholder="MB a sumar al artista">
       <input class="campo" id="pg-nota" placeholder="Nota (opcional)">
@@ -144,13 +141,11 @@
       <div id="lista-pagos"></div>
     </div>
 
-    <!-- REPORTES -->
     <div class="tab-content" id="tab-reportes">
       <h2 class="sec">Reportes de usuarios</h2>
       <div id="lista-reportes"></div>
     </div>
 
-    <!-- CUPONES -->
     <div class="tab-content" id="tab-cupones">
       <h2 class="sec">Crear cupón</h2>
       <input class="campo" id="cp-codigo" placeholder="Código (ej: FUNDADOR2026)">
@@ -160,7 +155,6 @@
       <div id="lista-cupones"></div>
     </div>
 
-    <!-- BANNERS -->
     <div class="tab-content" id="tab-banners">
       <h2 class="sec">Crear banner</h2>
       <input class="campo" id="bn-titulo" placeholder="Título del banner">
@@ -171,7 +165,6 @@
       <div id="lista-banners"></div>
     </div>
 
-    <!-- SUBIR COMO ARTISTA -->
     <div class="tab-content" id="tab-subir">
       <h2 class="sec">Subir canción en nombre de un artista</h2>
       <select class="campo" id="sb-artista"></select>
@@ -186,7 +179,6 @@
       <div id="sb-msg" style="text-align:center;font-size:.85rem;margin-top:8px;"></div>
     </div>
 
-    <!-- SISTEMA -->
     <div class="tab-content" id="tab-sistema">
       <h2 class="sec">Acciones rápidas</h2>
       <button class="btn-full" onclick="resetVistasSemana()">🔄 Reiniciar Top Semanal</button>
@@ -211,6 +203,16 @@
 <script src="config.js"></script>
 <script src="core.js"></script>
 <script>
+// ===== DETECTOR DE ERRORES VISIBLE =====
+function mostrarError(msg) {
+  const box = document.getElementById('error-box');
+  box.style.display = 'block';
+  box.innerHTML += `⚠️ ${msg}<br>`;
+}
+window.addEventListener('error', (e) => {
+  mostrarError(`JS: ${e.message} (${e.filename}:${e.lineno})`);
+});
+
 let usuarioId = null;
 let artistas = [], canciones = [], likes = [], playlists = [], playlistCanciones = [],
     pagos = [], reportes = [], cupones = [], banners = [], packs = [];
@@ -224,9 +226,11 @@ async function init() {
     return;
   }
   usuarioId = session.user.id;
-  const { data: p } = await window.supabaseClient
+
+  const { data: p, error: errP } = await window.supabaseClient
     .from('perfiles').select('rol').eq('id', usuarioId).single();
 
+  if (errP) { mostrarError('Perfil: ' + errP.message); return; }
   if (!p || p.rol !== 'admin') {
     document.getElementById('no-auth').style.display = 'block';
     document.getElementById('no-auth-msg').textContent = 'No tienes permisos de administrador.';
@@ -237,41 +241,51 @@ async function init() {
 }
 
 async function cargarDatos() {
-  const [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10] = await Promise.all([
-    window.supabaseClient.from('perfiles').select('*').order('creado_en', { ascending: false }),
-    window.supabaseClient.from('canciones').select('*, perfiles(nombre_artista)').order('creado_en', { ascending: false }),
-    window.supabaseClient.from('likes').select('*'),
-    window.supabaseClient.from('playlists').select('*'),
-    window.supabaseClient.from('playlist_canciones').select('*'),
-    window.supabaseClient.from('pagos').select('*').order('creado_en', { ascending: false }),
-    window.supabaseClient.from('reportes').select('*').order('creado_en', { ascending: false }),
-    window.supabaseClient.from('cupones').select('*'),
-    window.supabaseClient.from('banners').select('*').order('creado_en', { ascending: false }),
-    window.supabaseClient.from('packs').select('*').order('creado_en', { ascending: true })
-  ]);
+  try {
+    const [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10] = await Promise.all([
+      window.supabaseClient.from('perfiles').select('*').order('creado_en', { ascending: false }),
+      window.supabaseClient.from('canciones').select('*, perfiles(nombre_artista)').order('creado_en', { ascending: false }),
+      window.supabaseClient.from('likes').select('*'),
+      window.supabaseClient.from('playlists').select('*'),
+      window.supabaseClient.from('playlist_canciones').select('*'),
+      window.supabaseClient.from('pagos').select('*').order('creado_en', { ascending: false }),
+      window.supabaseClient.from('reportes').select('*').order('creado_en', { ascending: false }),
+      window.supabaseClient.from('cupones').select('*'),
+      window.supabaseClient.from('banners').select('*').order('creado_en', { ascending: false }),
+      window.supabaseClient.from('packs').select('*').order('creado_en', { ascending: true })
+    ]);
 
-  artistas = r1.data || [];
-  canciones = r2.data || [];
-  likes = r3.data || [];
-  playlists = r4.data || [];
-  playlistCanciones = r5.data || [];
-  pagos = r6.data || [];
-  reportes = r7.data || [];
-  cupones = r8.data || [];
-  banners = r9.data || [];
-  packs = r10.data || [];
+    // Comprobar errores por tabla
+    const errores = [r1,r2,r3,r4,r5,r6,r7,r8,r9,r10].filter(r => r.error);
+    if (errores.length) {
+      errores.forEach(e => mostrarError('Tabla: ' + e.error.message));
+    }
 
-  actualizarStats();
-  renderArtistas(artistas);
-  renderCanciones(canciones);
-  renderPendientes();
-  renderPlaylists();
-  renderPacks();
-  renderPagos();
-  renderReportes();
-  renderCupones();
-  renderBanners();
-  llenarSelects();
+    artistas = r1.data || [];
+    canciones = r2.data || [];
+    likes = r3.data || [];
+    playlists = r4.data || [];
+    playlistCanciones = r5.data || [];
+    pagos = r6.data || [];
+    reportes = r7.data || [];
+    cupones = r8.data || [];
+    banners = r9.data || [];
+    packs = r10.data || [];
+
+    actualizarStats();
+    renderArtistas(artistas);
+    renderCanciones(canciones);
+    renderPendientes();
+    renderPlaylists();
+    renderPacks();
+    renderPagos();
+    renderReportes();
+    renderCupones();
+    renderBanners();
+    llenarSelects();
+  } catch (e) {
+    mostrarError('cargarDatos: ' + e.message);
+  }
 }
 
 function actualizarStats() {
@@ -294,7 +308,6 @@ function llenarSelects() {
     packs.filter(p => p.activo).map(p => `<option value="${p.id}">${escapeHtml(p.nombre)} (+${p.mb} MB · ${p.precio_cup || 0} CUP)</option>`).join('');
 }
 
-// ===== PACKS =====
 function renderPacks() {
   const cont = document.getElementById('lista-packs');
   cont.innerHTML = '';
@@ -334,7 +347,7 @@ async function crearPack() {
   const { error } = await window.supabaseClient.from('packs').insert({
     nombre, categoria, mb, precio: precio_usd, precio_cup, precio_usd, promo: promo || null
   });
-  if (error) return toast(error.message, 'error');
+  if (error) return mostrarError('crearPack: ' + error.message);
 
   document.getElementById('pk-nombre').value = '';
   document.getElementById('pk-mb').value = '';
@@ -388,7 +401,6 @@ function autoRellenarPack() {
   document.getElementById('pg-mb').value = p.mb;
 }
 
-// ===== ARTISTAS =====
 function renderArtistas(lista) {
   const cont = document.getElementById('lista-artistas');
   cont.innerHTML = '';
@@ -412,9 +424,3 @@ function renderArtistas(lista) {
         </div>
       </div>
       <div class="acciones">
-        <button onclick="togglePromocion('${a.id}')" class="${a.promocionado ? 'on' : ''}">⭐ ${a.promocionado ? 'Destacado' : 'Destacar'}</button>
-        <button onclick="toggleVerificado('${a.id}')" class="${a.verificado ? 'ok' : ''}">✔ ${a.verificado ? 'Verificado' : 'Verificar'}</button>
-        <button onclick="cambiarInsignia('${a.id}')">🏅 Insignia</button>
-        <button onclick="ajustarEspacio('${a.id}')">💾 +MB</button>
-        <button onclick="toggleBloqueo('${a.id}')">${a.bloqueado ? '🔓 Desbloquear' : '🚫 Bloquear'}</button>
-        <button onclick="toggleAdmin('${a.id}')">${a.
