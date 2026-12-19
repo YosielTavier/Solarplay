@@ -27,6 +27,14 @@
 .item button.on { background: var(--warn); color: #000; font-weight: bold; }
 .item button.ok { background: var(--accent); color: #000; }
 .item button.danger { background: var(--danger); color: #fff; }
+.item .acciones button {
+  flex: 1 1 calc(33% - 6px);
+  min-width: 95px;
+  padding: 7px 4px;
+  text-align: center;
+  line-height: 1.15;
+  font-size: .68rem;
+}
 .badge { display: inline-block; padding: 2px 6px; border-radius: 8px; font-size: .65rem; font-weight: bold; margin-left: 4px; }
 .badge.admin { background: var(--warn); color: #000; }
 .badge.vip { background: #9b59b6; color: #fff; }
@@ -38,13 +46,11 @@
 #modal-pl .box { background: var(--bg2); width: 100%; max-height: 80vh; border-radius: 18px 18px 0 0; padding: 18px; overflow-y: auto; }
 .pl-song { display: flex; justify-content: space-between; align-items: center; background: var(--card); padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: .85rem; }
 #error-box { display: none; background: #c0392b; color: #fff; padding: 12px; font-size: .82rem; z-index: 99999; }
-#diag-box { background: #0d1117; color: #7ee787; padding: 10px; font-size: 11px; font-family: monospace; margin-bottom: 10px; border-radius: 8px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 
 <div id="error-box"></div>
-<div id="diag-box">Cargando diagnóstico...</div>
 
 <nav class="navbar">
   <div class="navbar-top">
@@ -212,18 +218,6 @@ function mostrarError(msg) {
 }
 window.addEventListener('error', (e) => {
   mostrarError(`JS: ${e.message} (${e.filename}:${e.lineno})`);
-});
-
-// Diagnóstico
-window.addEventListener('DOMContentLoaded', () => {
-  const d = document.getElementById('diag-box');
-  d.textContent =
-    'supabaseClient: ' + (typeof window.supabaseClient) + '\n' +
-    'SP: ' + (typeof SP) + '\n' +
-    'initTema: ' + (typeof initTema) + '\n' +
-    'escapeHtml: ' + (typeof escapeHtml) + '\n' +
-    'SUPABASE_URL: ' + (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : 'NO') + '\n' +
-    'CLOUDINARY_PRESET: ' + (typeof CLOUDINARY_PRESET !== 'undefined' ? CLOUDINARY_PRESET : 'NO');
 });
 
 let usuarioId = null;
