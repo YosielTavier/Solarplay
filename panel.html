@@ -301,7 +301,7 @@ function renderPerfilCard() {
 async function cargarSeguidores() {
   const { count } = await window.supabaseClient
     .from('seguidores').select('*', { count: 'exact', head: true }).eq('artista_id', usuarioId);
-  document.getElementById('seguidores-artista').textContent = `👥 ${count || 0} seguidores`;
+  document.getElementById('seguidores-artista').textContent = `👥 ${formatoNum(count || 0)} seguidores`;
 }
 
 async function guardarPerfil() {
@@ -381,13 +381,13 @@ async function cargarMisCanciones() {
 
   const totalRepros = canciones.reduce((s, c) => s + (c.reproducciones || 0), 0);
   document.getElementById('ms-canciones').textContent = canciones.length;
-  document.getElementById('ms-repros').textContent = totalRepros;
+  document.getElementById('ms-repros').textContent = formatoNum(totalRepros);
 
   const { data: likes } = await window.supabaseClient.from('likes').select('cancion_id');
   const likesCount = {};
   (likes || []).forEach(l => { likesCount[l.cancion_id] = (likesCount[l.cancion_id] || 0) + 1; });
   const totalLikes = canciones.reduce((s, c) => s + (likesCount[c.id] || 0), 0);
-  document.getElementById('ms-likes').textContent = totalLikes;
+  document.getElementById('ms-likes').textContent = formatoNum(totalLikes);
 
   const contG = document.getElementById('grafico-canciones');
   contG.innerHTML = '';
@@ -403,7 +403,7 @@ async function cargarMisCanciones() {
         <img src="${c.portada_url || 'icono.png'}" alt="">
         <div class="info">
           <strong>${escapeHtml(c.titulo)}</strong>
-          <div class="stats">👁 ${c.reproducciones || 0} total · 🔥 ${c.vistas_semana || 0} esta semana</div>
+          <div class="stats">👁 ${formatoNum(c.reproducciones || 0)} total · 🔥 ${formatoNum(c.vistas_semana || 0)} esta semana</div>
           <div class="grafico-barra"><div class="grafico-fill" style="width:${pct}%"></div></div>
         </div>
       `;
@@ -417,7 +417,7 @@ async function cargarMisCanciones() {
   const contO = document.getElementById('origen-oyentes');
   const entries = Object.entries(origenes).sort((a, b) => b[1] - a[1]);
   contO.innerHTML = entries.length
-    ? entries.map(([o, n]) => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>🌐 ${escapeHtml(o)}</span><strong>${n}</strong></div>`).join('')
+    ? entries.map(([o, n]) => `<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span>🌐 ${escapeHtml(o)}</span><strong>${formatoNum(n)}</strong></div>`).join('')
     : 'Aún no hay datos de origen.';
 
   const cont = document.getElementById('mis-canciones');
@@ -435,7 +435,7 @@ async function cargarMisCanciones() {
         <strong>${escapeHtml(c.titulo)} ${!c.aprobada ? '<span class="badge top">Pendiente</span>' : ''}</strong>
         <div class="meta">
           <span class="genero">${c.genero || 'Otro'}</span>
-          <span class="stats">👁 ${c.reproducciones || 0} · ❤ ${likesCount[c.id] || 0} · 💾 ${Number(c.archivo_mb).toFixed(1)} MB</span>
+          <span class="stats">👁 ${formatoNum(c.reproducciones || 0)} · ❤ ${formatoNum(likesCount[c.id] || 0)} · 💾 ${Number(c.archivo_mb).toFixed(1)} MB</span>
         </div>
       </div>
     `;
