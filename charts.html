@@ -10,68 +10,40 @@
 .charts-header {
   background: linear-gradient(135deg, #f39c12, #e67e22);
   border-radius: 16px; padding: 22px 18px; margin-bottom: 18px;
-  color: #fff; text-align: center;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  color: #fff; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3);
 }
 .charts-header h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 800; }
 .charts-header p { margin: 0; font-size: .85rem; opacity: .92; }
 
-.generos-tabs {
-  display: flex; gap: 6px; overflow-x: auto;
-  margin-bottom: 16px; padding-bottom: 4px;
-}
+.generos-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
 .generos-tabs button {
-  flex-shrink: 0;
-  background: var(--input); color: var(--muted);
+  flex-shrink: 0; background: var(--input); color: var(--muted);
   border: none; padding: 9px 16px; border-radius: 20px;
-  font-size: .82rem; white-space: nowrap; cursor: pointer;
-  font-weight: 600;
-  transition: all .2s;
+  font-size: .82rem; white-space: nowrap; cursor: pointer; font-weight: 600;
 }
 .generos-tabs button.activo { background: var(--accent); color: #000; }
 
 .ranking-item {
-  background: var(--card); border-radius: 12px;
-  padding: 12px; margin-bottom: 10px;
-  display: flex; gap: 12px; align-items: center;
+  background: var(--card); border-radius: 12px; padding: 12px;
+  margin-bottom: 10px; display: flex; gap: 12px; align-items: center;
   animation: fadeUp .35s ease;
 }
 .ranking-pos {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: var(--input);
+  width: 38px; height: 38px; border-radius: 50%; background: var(--input);
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem; font-weight: 900;
-  color: var(--muted); flex-shrink: 0;
+  font-size: 1.1rem; font-weight: 900; color: var(--muted); flex-shrink: 0;
 }
 .ranking-pos.top1 { background: linear-gradient(135deg, #ffd700, #ffb700); color: #000; }
 .ranking-pos.top2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #000; }
 .ranking-pos.top3 { background: linear-gradient(135deg, #cd7f32, #b06a1f); color: #fff; }
-
-.ranking-item img {
-  width: 55px; height: 55px; border-radius: 8px;
-  object-fit: cover; flex-shrink: 0;
-}
+.ranking-item img { width: 55px; height: 55px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 .ranking-item .info { flex: 1; min-width: 0; }
-.ranking-item .info strong {
-  display: block; font-size: .93rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.ranking-item .info strong { display: block; font-size: .93rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ranking-item .info .artista { color: var(--muted); font-size: .82rem; }
-.ranking-item .info .meta {
-  display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap;
-}
-.ranking-item .info .genero {
-  background: var(--accent); color: #000;
-  padding: 2px 8px; border-radius: 10px;
-  font-size: .68rem; font-weight: bold;
-}
+.ranking-item .info .meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.ranking-item .info .genero { background: var(--accent); color: #000; padding: 2px 8px; border-radius: 10px; font-size: .68rem; font-weight: bold; }
 .ranking-item .info .stats { color: var(--muted); font-size: .74rem; }
-.ranking-item .play {
-  background: var(--accent); color: #fff;
-  width: 38px; height: 38px; border-radius: 50%;
-  border: none; font-size: 1rem; cursor: pointer;
-  flex-shrink: 0;
-}
+.ranking-item .play { background: var(--accent); color: #fff; width: 38px; height: 38px; border-radius: 50%; border: none; font-size: 1rem; cursor: pointer; flex-shrink: 0; }
 .sin-datos { text-align: center; color: var(--muted); padding: 30px 10px; }
 </style>
 </head>
@@ -85,7 +57,7 @@
   </div>
   <div class="navbar-links">
     <a href="index.html">🏠 Inicio</a>
-    <a href="artista.html">🎤 Artistas</a>
+    <a href="artistas.html">🎤 Artistas</a>
     <a href="charts.html" class="activo">🏆 Charts</a>
     <a href="canciones.html">🎵 Canciones</a>
     <a href="panel.html">⬆ Subir</a>
@@ -103,14 +75,14 @@
     <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
   </div>
   <div class="p-controls">
-    <button id="btn-prev" title="Anterior">⏮</button>
+    <button id="btn-prev">⏮</button>
     <button id="btn-play-global">▶</button>
-    <button id="btn-next" title="Siguiente">⏭</button>
+    <button id="btn-next">⏭</button>
     <span class="p-time" id="time-cur">0:00</span>
     <input type="range" id="seek-global" min="0" max="100" value="0">
     <span class="p-time" id="time-dur">0:00</span>
-    <button id="btn-shuffle" title="Aleatorio">🔀</button>
-    <button id="btn-repeat" title="Repetir">🔁</button>
+    <button id="btn-shuffle">🔀</button>
+    <button id="btn-repeat">🔁</button>
   </div>
   <audio id="audio-global"></audio>
 </div>
@@ -222,13 +194,9 @@ function renderGenerosTabs() {
 
 function renderRanking() {
   let filtradas = canciones;
-  if (generoActivo !== 'Todos') {
-    filtradas = canciones.filter(c => c.genero === generoActivo);
-  }
+  if (generoActivo !== 'Todos') filtradas = canciones.filter(c => c.genero === generoActivo);
 
-  const top = [...filtradas]
-    .sort((a, b) => (b.vistas_semana || 0) - (a.vistas_semana || 0))
-    .slice(0, 10);
+  const top = [...filtradas].sort((a, b) => (b.vistas_semana || 0) - (a.vistas_semana || 0)).slice(0, 10);
 
   const cont = document.getElementById('lista-ranking');
   cont.innerHTML = '';
