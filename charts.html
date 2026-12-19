@@ -165,12 +165,8 @@ async function comprobarReinicioSemanal() {
       await window.supabaseClient.from('configuracion').upsert({
         clave: 'ultimo_reinicio_semanal', valor: fechaHoy
       });
-
-      console.log('Top semanal reiniciado automáticamente');
     }
-  } catch (e) {
-    console.log('No se pudo comprobar reinicio:', e);
-  }
+  } catch (e) {}
 }
 
 function renderGenerosTabs() {
@@ -219,7 +215,7 @@ function renderRanking() {
         <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''}</div>
         <div class="meta">
           <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
-          <span class="stats">👁 ${c.vistas_semana || 0} esta semana · ❤ ${likesArr.length}</span>
+          <span class="stats">👁 ${formatoNum(c.vistas_semana || 0)} esta semana · ❤ ${formatoNum(likesArr.length)}</span>
         </div>
       </div>
       <button class="play">▶</button>
