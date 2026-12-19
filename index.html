@@ -3,9 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SonoraPlay</title>
+<title>SonoraPlay - Tu música, tu público</title>
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="core.css">
+<style>
+/* ==== NAVBAR PROFESIONAL ==== */
+.navbar-top { padding: 4px 0; }
+.navbar-top h1 {
+  font-size: 1.35rem;
+  letter-spacing: .5px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #1db954, #0d6e33);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.claro .navbar-top h1 {
+  background: linear-gradient(90deg, #0f9d58, #0b7a43);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.navbar-links a {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 600;
+}
+.navbar-links a.activo {
+  box-shadow: 0 0 0 2px rgba(29,185,84,.35);
+}
+
+/* ==== HERO BANNER ==== */
+.hero {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 18px; padding: 20px 18px; margin-bottom: 18px;
+  color: #fff; text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.hero h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 800; }
+.hero p { margin: 0 0 14px; font-size: .9rem; opacity: .92; }
+.hero .btn-hero {
+  display: inline-block; background: #fff; color: #000;
+  padding: 10px 22px; border-radius: 25px;
+  font-weight: bold; text-decoration: none; font-size: .92rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+.hero .btn-hero:hover { transform: translateY(-2px); }
+
+/* ==== BUSCADOR ==== */
+.buscador-wrap { padding: 12px 15px; background: var(--bg2); border-bottom: 1px solid rgba(128,128,128,.15); }
+.buscador-wrap input {
+  width: 100%; padding: 11px 16px; border-radius: 22px;
+  border: none; background: var(--input); color: var(--text); font-size: .92rem;
+}
+.buscador-wrap input:focus { outline: 2px solid var(--accent); }
+
+/* ==== SECCIÓN TÍTULOS ==== */
+.sec-title {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--accent); font-size: 1.05rem; font-weight: 800;
+  margin: 22px 0 12px;
+}
+.sec-title span.emoji { font-size: 1.2rem; }
+
+/* ==== CARRUSEL ==== */
+.carrusel-seccion { padding: 4px 0 6px; }
+</style>
 </head>
 <body>
 
@@ -16,17 +76,16 @@
     <button id="btn-tema" class="btn-tema">☀️</button>
   </div>
   <div class="navbar-links">
-    <a href="index.html" class="activo">Inicio</a>
-    <a href="artista.html">Artistas</a>
-    <a href="#top-semanal">Top Semanal</a>
-    <a href="panel.html">Subir</a>
-    <a href="registro.html">Login</a>
+    <a href="index.html" class="activo">🏠 Inicio</a>
+    <a href="artista.html">🎤 Artistas</a>
+    <a href="#top-semanal">🔥 Top</a>
+    <a href="panel.html">⬆ Subir</a>
+    <a href="registro.html" id="nav-cuenta">🔑 Entrar</a>
   </div>
 </nav>
 
-<div style="padding:10px 15px;background:var(--bg2);">
-  <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género..."
-         style="width:100%;padding:10px 14px;border-radius:20px;border:none;background:var(--input);color:var(--text);">
+<div class="buscador-wrap">
+  <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género...">
 </div>
 
 <!-- REPRODUCTOR GLOBAL -->
@@ -51,14 +110,27 @@
 </div>
 
 <main>
+  <!-- HERO -->
+  <div class="hero" id="hero">
+    <h2>🎵 Tu música, tu público</h2>
+    <p>Escucha lo nuevo, descubre artistas y sube tus canciones gratis.</p>
+    <a href="panel.html" class="btn-hero">Subir mi música 🎤</a>
+  </div>
+
+  <!-- BANNERS ADMIN -->
   <div id="banners"></div>
 
-  <div class="carrusel" id="carrusel"></div>
+  <!-- CARRUSEL -->
+  <div class="carrusel-seccion">
+    <div class="carrusel" id="carrusel"></div>
+  </div>
 
-  <h2 class="sec" id="top-semanal">🔥 Top 10 de la Semana</h2>
+  <!-- TOP SEMANAL -->
+  <h2 class="sec-title" id="top-semanal"><span class="emoji">🔥</span> Top 10 de la Semana</h2>
   <div id="top-semanal-lista"></div>
 
-  <h2 class="sec">🎵 Todas las canciones</h2>
+  <!-- TODAS LAS CANCIONES -->
+  <h2 class="sec-title"><span class="emoji">🎵</span> Todas las canciones</h2>
   <div id="lista-canciones"></div>
 </main>
 
@@ -68,6 +140,33 @@
 <script>
 let todas = [], likesMap = {}, dispositivo = getDeviceId();
 
+const GENERO_COLOR = {
+  'Reggaetón': 'genero-reggaeton', 'Reparto': 'genero-reparto',
+  'Viking': 'genero-viking', 'Electrónica': 'genero-electrónica',
+  'Pop': 'genero-pop', 'Rock': 'genero-rock', 'Urbano': 'genero-urbano',
+  'Trap': 'genero-trap', 'Bachata': 'genero-bachata', 'Salsa': 'genero-salsa',
+  'Dembow': 'genero-dembow', 'R&B': 'genero-r&b', 'Hip-Hop': 'genero-hip-hop',
+  'Merengue': 'genero-merengue', 'Cumbia': 'genero-cumbia'
+};
+function claseGenero(g) { return GENERO_COLOR[g] || 'genero'; }
+
+function mostrarSkeletons() {
+  const cont = document.getElementById('lista-canciones');
+  cont.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const sk = document.createElement('div');
+    sk.className = 'skeleton-card';
+    sk.innerHTML = `
+      <div class="skeleton skeleton-img"></div>
+      <div class="skeleton-lines">
+        <div class="skeleton skeleton-line w-60"></div>
+        <div class="skeleton skeleton-line w-40"></div>
+        <div class="skeleton skeleton-line w-80"></div>
+      </div>`;
+    cont.appendChild(sk);
+  }
+}
+
 async function init() {
   initTema();
   SP.init();
@@ -75,9 +174,19 @@ async function init() {
   const params = new URLSearchParams(location.search);
   SP.origen = params.get('ref') || document.referrer || 'directo';
 
+  // Cambiar botón Entrar por Mi panel si hay sesión
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  if (session) {
+    const nav = document.getElementById('nav-cuenta');
+    if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
+    const heroBtn = document.querySelector('.hero .btn-hero');
+    if (heroBtn) { heroBtn.textContent = 'Ir a mi panel 👤'; }
+  }
+
+  mostrarSkeletons();
+
   try {
-    const { data: banners } = await window.supabaseClient
-      .from('banners').select('*').eq('activo', true);
+    const { data: banners } = await window.supabaseClient.from('banners').select('*').eq('activo', true);
     renderBanners(banners || []);
   } catch (e) {}
 
@@ -93,9 +202,8 @@ async function init() {
   const { data: likes } = await window.supabaseClient.from('likes').select('*');
   likesMap = {};
   (likes || []).forEach(l => {
-    const key = l.cancion_id;
-    if (!likesMap[key]) likesMap[key] = [];
-    likesMap[key].push(l.usuario_id || l.device_id);
+    if (!likesMap[l.cancion_id]) likesMap[l.cancion_id] = [];
+    likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
   });
 
   renderCarrusel();
@@ -124,16 +232,13 @@ function renderBanners(banners) {
 
 function renderCarrusel() {
   if (!todas.length) return;
-
   const populares = [...todas]
     .sort((a, b) => ((b.reproducciones || 0) + (likesMap[b.id]?.length || 0) * 2)
                   - ((a.reproducciones || 0) + (likesMap[a.id]?.length || 0) * 2))
     .slice(0, 3);
-
   const nuevas = [...todas]
     .sort((a, b) => new Date(b.creado_en) - new Date(a.creado_en))
     .slice(0, 3);
-
   const destacadas = todas.filter(c => c.destacada_carrusel);
 
   const items = [
@@ -141,7 +246,6 @@ function renderCarrusel() {
     ...nuevas.map(c => ({ ...c, etiqueta: '🆕 Nueva' })),
     ...destacadas.map(c => ({ ...c, etiqueta: '⭐ Destacada' }))
   ];
-
   const vistos = new Set();
   const unicos = items.filter(c => {
     if (vistos.has(c.id)) return false;
@@ -176,20 +280,17 @@ function renderCarrusel() {
 }
 
 function renderTopSemanal() {
-  const top = [...todas]
-    .sort((a, b) => (b.vistas_semana || 0) - (a.vistas_semana || 0))
-    .slice(0, 10);
-
+  const top = [...todas].sort((a, b) => (b.vistas_semana || 0) - (a.vistas_semana || 0)).slice(0, 10);
   const cont = document.getElementById('top-semanal-lista');
   cont.innerHTML = '';
   if (!top.length) {
     cont.innerHTML = '<p style="color:var(--muted);">Aún sin datos esta semana.</p>';
     return;
   }
-
   top.forEach((c, i) => {
     const div = document.createElement('div');
     div.className = 'cancion';
+    div.style.animationDelay = (i * 0.05) + 's';
     div.innerHTML = `
       <div style="font-size:1.3rem;font-weight:bold;color:var(--accent);width:28px;">#${i + 1}</div>
       <img src="${c.portada_url || 'icono.png'}" alt="">
@@ -197,7 +298,7 @@ function renderTopSemanal() {
         <strong>${escapeHtml(c.titulo)}</strong>
         <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''}</div>
         <div class="meta">
-          <span class="genero">${c.genero || 'Otro'}</span>
+          <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
           <span class="stats">👁 ${c.vistas_semana || 0} esta semana</span>
         </div>
       </div>
@@ -215,14 +316,13 @@ function renderLista(lista) {
     cont.innerHTML = '<p style="color:var(--muted);text-align:center;">No hay canciones.</p>';
     return;
   }
-
-  lista.forEach(c => {
+  lista.forEach((c, i) => {
     const likesArr = likesMap[c.id] || [];
     const numLikes = likesArr.length;
     const dioLike = likesArr.includes(dispositivo) || likesArr.includes(localStorage.getItem('sp_user_id'));
-
     const div = document.createElement('div');
     div.className = 'cancion';
+    div.style.animationDelay = (i * 0.04) + 's';
     div.innerHTML = `
       <img src="${c.portada_url || 'icono.png'}" alt="">
       <div class="info">
@@ -230,7 +330,7 @@ function renderLista(lista) {
         <div class="artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')} ${c.perfiles?.verificado ? '<span class="verified">✔</span>' : ''} ${c.perfiles?.insignia ? `<span class="badge vip">${escapeHtml(c.perfiles.insignia)}</span>` : ''}</div>
         ${c.compositor ? `<div style="color:var(--muted);font-size:.74rem;">Comp: ${escapeHtml(c.compositor)}</div>` : ''}
         <div class="meta">
-          <span class="genero">${c.genero || 'Otro'}</span>
+          <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
           <span class="stats">👁 <span class="num-repro" data-n="${c.reproducciones || 0}">${c.reproducciones || 0}</span> · ❤ ${numLikes}</span>
         </div>
       </div>
@@ -241,29 +341,38 @@ function renderLista(lista) {
         ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${escapeHtml(c.titulo)}.mp3">⬇</a>` : ''}
       </div>
     `;
-
     div.querySelector('.play-btn').onclick = () => SP.play(c, lista);
     div.querySelector('.like-btn').onclick = async (e) => {
       e.stopPropagation();
-      await toggleLike(c.id, e.currentTarget);
+      await toggleLike(c.id, e.currentTarget, e);
     };
     div.querySelector('.share-btn').onclick = () => compartir(
       c.titulo,
       `Escucha "${c.titulo}" en SonoraPlay:`,
       `${location.origin}/index.html?cancion=${c.id}`
     );
-
     cont.appendChild(div);
   });
-
   document.querySelectorAll('.num-repro').forEach(el => animarNumero(el, parseInt(el.dataset.n)));
 }
 
-async function toggleLike(cancionId, btn) {
+function lanzarParticulaLike(e) {
+  if (!e) return;
+  const x = e.clientX || window.innerWidth / 2;
+  const y = e.clientY || window.innerHeight / 2;
+  const p = document.createElement('div');
+  p.className = 'like-particle';
+  p.textContent = '❤';
+  p.style.left = (x - 10) + 'px';
+  p.style.top = (y - 10) + 'px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1000);
+}
+
+async function toggleLike(cancionId, btn, evt) {
   const { data: { session } } = await window.supabaseClient.auth.getSession();
   const uid = session?.user?.id || null;
   const yaLike = btn.classList.contains('liked');
-
   if (yaLike) {
     let q = window.supabaseClient.from('likes').delete().eq('cancion_id', cancionId);
     q = uid ? q.eq('usuario_id', uid) : q.eq('device_id', dispositivo);
@@ -274,15 +383,14 @@ async function toggleLike(cancionId, btn) {
       usuario_id: uid,
       device_id: dispositivo
     });
+    lanzarParticulaLike(evt);
   }
-
   const { data: likes } = await window.supabaseClient.from('likes').select('*');
   likesMap = {};
   (likes || []).forEach(l => {
     if (!likesMap[l.cancion_id]) likesMap[l.cancion_id] = [];
     likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
   });
-
   renderLista(todas);
   toast(yaLike ? 'Like quitado' : '❤ Like dado');
 }
