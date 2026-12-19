@@ -6,6 +6,64 @@
 <title>Artista - SonoraPlay</title>
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="core.css">
+<style>
+.perfil-hero {
+  border-radius: 16px; padding: 22px 18px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; display: flex; gap: 15px; align-items: center;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.3);
+}
+.perfil-hero img {
+  width: 90px; height: 90px; border-radius: 50%;
+  object-fit: cover; border: 3px solid rgba(255,255,255,.75);
+  background: #222; flex-shrink: 0;
+}
+.perfil-hero .datos { flex: 1; min-width: 0; }
+.perfil-hero h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.perfil-hero .meta-linea {
+  font-size: .8rem; opacity: .92;
+  margin-bottom: 4px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.perfil-hero .bio {
+  font-size: .82rem; opacity: .92;
+  margin: 6px 0 0; line-height: 1.35;
+}
+.perfil-hero .redes {
+  margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.perfil-hero .redes a {
+  color: #fff; text-decoration: none;
+  font-size: .8rem; background: rgba(0,0,0,.3);
+  padding: 4px 10px; border-radius: 12px;
+}
+.botones-perfil {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.botones-perfil button {
+  background: #fff; color: #000;
+  border: none; padding: 7px 14px;
+  border-radius: 20px; font-weight: bold;
+  cursor: pointer; font-size: .82rem;
+}
+.botones-perfil button.secundario {
+  background: rgba(0,0,0,.35); color: #fff;
+}
+.badge-verified { color: #3498db; font-weight: bold; }
+.badge-insignia {
+  display: inline-block; padding: 2px 6px;
+  border-radius: 8px; font-size: .65rem;
+  font-weight: bold; margin-left: 4px;
+  background: #9b59b6; color: #fff;
+}
+.badge-top {
+  display: inline-block; padding: 2px 6px;
+  border-radius: 8px; font-size: .65rem;
+  font-weight: bold; margin-left: 4px;
+  background: #e67e22; color: #000;
+}
+</style>
 </head>
 <body>
 
@@ -16,14 +74,15 @@
     <button id="btn-tema" class="btn-tema">☀️</button>
   </div>
   <div class="navbar-links">
-    <a href="index.html">Inicio</a>
-    <a href="artista.html" class="activo">Artistas</a>
-    <a href="panel.html">Subir</a>
-    <a href="registro.html">Login</a>
+    <a href="index.html">🏠 Inicio</a>
+    <a href="artistas.html">🎤 Artistas</a>
+    <a href="charts.html">🏆 Charts</a>
+    <a href="canciones.html">🎵 Canciones</a>
+    <a href="panel.html">⬆ Subir</a>
+    <a href="registro.html" id="nav-cuenta">🔑 Entrar</a>
   </div>
 </nav>
 
-<!-- REPRODUCTOR GLOBAL -->
 <div class="player-box">
   <div class="player-row">
     <img id="p-img" src="icono.png" alt="">
@@ -34,26 +93,29 @@
     <div class="eq" id="eq-global"><span></span><span></span><span></span><span></span></div>
   </div>
   <div class="p-controls">
+    <button id="btn-prev">⏮</button>
     <button id="btn-play-global">▶</button>
+    <button id="btn-next">⏭</button>
     <span class="p-time" id="time-cur">0:00</span>
     <input type="range" id="seek-global" min="0" max="100" value="0">
     <span class="p-time" id="time-dur">0:00</span>
-    <button id="btn-shuffle" title="Aleatorio">🔀</button>
-    <button id="btn-repeat" title="Repetir">🔁</button>
+    <button id="btn-shuffle">🔀</button>
+    <button id="btn-repeat">🔁</button>
   </div>
   <audio id="audio-global"></audio>
 </div>
 
 <main>
-  <div class="perfil-hero" id="perfil-hero">
+  <div class="perfil-hero" id="perfil-hero" style="display:none;">
     <img id="artista-foto" src="icono.png" alt="">
-    <div style="flex:1;min-width:0;">
+    <div class="datos">
       <h2 id="nombre-artista">Cargando...</h2>
-      <p id="artista-bio"></p>
-      <p id="artista-redes" style="margin-top:6px;"></p>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="btn-seguir" style="background:#fff;color:#000;border:none;padding:6px 14px;border-radius:20px;font-weight:bold;cursor:pointer;">➕ Seguir</button>
-        <button id="btn-compartir-artista" style="background:rgba(0,0,0,.35);color:#fff;border:none;padding:6px 14px;border-radius:20px;cursor:pointer;">📤 Compartir</button>
+      <div class="meta-linea" id="meta-artista"></div>
+      <p class="bio" id="artista-bio"></p>
+      <div class="redes" id="artista-redes"></div>
+      <div class="botones-perfil">
+        <button id="btn-seguir">➕ Seguir</button>
+        <button id="btn-compartir-artista" class="secundario">📤 Compartir</button>
       </div>
     </div>
   </div>
@@ -68,6 +130,16 @@
 <script>
 let artistaId = null, artistaPerfil = null, cancionesArt = [], likesMap = {}, dispositivo = getDeviceId();
 
+const GENERO_COLOR = {
+  'Reggaetón': 'genero-reggaeton', 'Reparto': 'genero-reparto',
+  'Viking': 'genero-viking', 'Electrónica': 'genero-electrónica',
+  'Pop': 'genero-pop', 'Rock': 'genero-rock', 'Urbano': 'genero-urbano',
+  'Trap': 'genero-trap', 'Bachata': 'genero-bachata', 'Salsa': 'genero-salsa',
+  'Dembow': 'genero-dembow', 'R&B': 'genero-r&b', 'Hip-Hop': 'genero-hip-hop',
+  'Merengue': 'genero-merengue', 'Cumbia': 'genero-cumbia'
+};
+function claseGenero(g) { return GENERO_COLOR[g] || 'genero'; }
+
 async function init() {
   initTema();
   SP.init();
@@ -76,46 +148,59 @@ async function init() {
   artistaId = params.get('id');
   SP.origen = 'perfil_artista';
 
+  // Botón cuenta
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  if (session) {
+    const nav = document.getElementById('nav-cuenta');
+    if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
+  }
+
   if (!artistaId) {
     document.getElementById('nombre-artista').textContent = 'Artista no especificado';
-    document.getElementById('perfil-hero').style.display = 'none';
     return;
   }
 
   const { data: p } = await window.supabaseClient
     .from('perfiles').select('*').eq('id', artistaId).single();
   artistaPerfil = p;
-  renderPerfil();
 
-  await cargarSeguidores();
-  await cargarCanciones();
+  if (p) {
+    document.getElementById('perfil-hero').style.display = 'flex';
+    renderPerfil();
+    await cargarSeguidores();
+    await cargarCanciones();
 
-  const cId = params.get('cancion');
-  if (cId) {
-    const c = cancionesArt.find(x => x.id === cId);
-    if (c) SP.play(c, cancionesArt);
+    const cId = params.get('cancion');
+    if (cId) {
+      const c = cancionesArt.find(x => x.id === cId);
+      if (c) SP.play(c, cancionesArt);
+    }
   }
 }
 
 function renderPerfil() {
   const p = artistaPerfil;
-  if (!p) return;
   document.getElementById('artista-foto').src = p.foto_url || 'icono.png';
-  document.getElementById('nombre-artista').innerHTML = `
+
+  const nombre = document.getElementById('nombre-artista');
+  nombre.innerHTML = `
     ${escapeHtml(p.nombre_artista)}
-    ${p.verificado ? '<span class="verified">✔</span>' : ''}
-    ${p.insignia ? `<span class="badge vip">${escapeHtml(p.insignia)}</span>` : ''}
-    ${p.promocionado ? '<span class="badge top">⭐ Destacado</span>' : ''}
+    ${p.verificado ? '<span class="badge-verified">✔</span>' : ''}
+    ${p.insignia ? `<span class="badge-insignia">${escapeHtml(p.insignia)}</span>` : ''}
+    ${p.promocionado ? '<span class="badge-top">⭐ Destacado</span>' : ''}
   `;
+
+  // Meta: edad + seguidores
+  const metaParts = [];
+  if (p.edad) metaParts.push(`🎂 ${p.edad} años`);
+  metaParts.push(`👥 <span id="seguidores-count">0</span> seguidores`);
+  document.getElementById('meta-artista').innerHTML = metaParts.join(' · ');
+
   document.getElementById('artista-bio').textContent = p.bio || 'Artista en SonoraPlay';
 
   let redes = '';
-  if (p.instagram) {
-    redes += `<a href="https://instagram.com/${encodeURIComponent(p.instagram.replace('@',''))}" target="_blank" style="color:#fff;margin-right:10px;">📷 @${escapeHtml(p.instagram.replace('@',''))}</a>`;
-  }
-  if (p.tiktok) {
-    redes += `<a href="https://tiktok.com/@${encodeURIComponent(p.tiktok.replace('@',''))}" target="_blank" style="color:#fff;">🎵 @${escapeHtml(p.tiktok.replace('@',''))}</a>`;
-  }
+  if (p.instagram) redes += `<a href="https://instagram.com/${encodeURIComponent(p.instagram.replace('@',''))}" target="_blank">📷 @${escapeHtml(p.instagram.replace('@',''))}</a>`;
+  if (p.tiktok) redes += `<a href="https://tiktok.com/@${encodeURIComponent(p.tiktok.replace('@',''))}" target="_blank">🎵 @${escapeHtml(p.tiktok.replace('@',''))}</a>`;
   document.getElementById('artista-redes').innerHTML = redes;
 
   document.title = `${p.nombre_artista} - SonoraPlay`;
@@ -133,8 +218,11 @@ async function cargarSeguidores() {
 
   const total = (segs || []).length;
   const siguiendo = (segs || []).some(s => s.device_id === dispositivo);
-  const btn = document.getElementById('btn-seguir');
 
+  const sc = document.getElementById('seguidores-count');
+  if (sc) sc.textContent = total;
+
+  const btn = document.getElementById('btn-seguir');
   btn.textContent = siguiendo ? `✅ Siguiendo (${total})` : `➕ Seguir (${total})`;
 
   btn.onclick = async () => {
@@ -194,7 +282,7 @@ function renderCanciones() {
         <div class="artista">${escapeHtml(artistaPerfil?.nombre_artista || '')}</div>
         ${c.compositor ? `<div style="color:var(--muted);font-size:.74rem;">Comp: ${escapeHtml(c.compositor)}</div>` : ''}
         <div class="meta">
-          <span class="genero">${c.genero || 'Otro'}</span>
+          <span class="genero ${claseGenero(c.genero)}">${c.genero || 'Otro'}</span>
           <span class="stats">👁 <span class="num-repro" data-n="${c.reproducciones || 0}">${c.reproducciones || 0}</span> · ❤ ${numLikes}</span>
         </div>
       </div>
@@ -203,42 +291,52 @@ function renderCanciones() {
         <button class="play-btn">▶</button>
         <button class="comment-btn" title="Comentarios">💬</button>
         <button class="share-btn" title="Compartir">📤</button>
-        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${escapeHtml(c.titulo)}.mp3">⬇</a>` : ''}
+        ${c.permitir_descarga ? `<a href="${c.audio_url}" download="${escapeHtml(c.titulo)}.mp3" class="desc-btn">⬇</a>` : ''}
       </div>
     `;
 
     div.querySelector('.play-btn').onclick = () => SP.play(c, cancionesArt);
-    div.querySelector('.share-btn').onclick = () => compartir(
-      c.titulo,
-      `Escucha "${c.titulo}" de ${artistaPerfil?.nombre_artista}:`,
-      `${location.origin}/artista.html?id=${artistaId}&cancion=${c.id}`
-    );
-
+    div.querySelector('.share-btn').onclick = async () => {
+      await SP.sumarCompartido(c.id);
+      compartir(c.titulo, `Escucha "${c.titulo}" de ${artistaPerfil?.nombre_artista}:`, `${location.origin}/artista.html?id=${artistaId}&cancion=${c.id}`);
+    };
     div.querySelector('.like-btn').onclick = async (e) => {
       const btn = e.currentTarget;
       const { data: { session } } = await window.supabaseClient.auth.getSession();
       const uid = session?.user?.id || null;
-
       if (btn.classList.contains('liked')) {
         let q = window.supabaseClient.from('likes').delete().eq('cancion_id', c.id);
         q = uid ? q.eq('usuario_id', uid) : q.eq('device_id', dispositivo);
         await q;
       } else {
         await window.supabaseClient.from('likes').insert({
-          cancion_id: c.id,
-          usuario_id: uid,
-          device_id: dispositivo
+          cancion_id: c.id, usuario_id: uid, device_id: dispositivo
         });
+        lanzarParticulaLike(e);
       }
       await cargarCanciones();
       toast('Like actualizado');
     };
-
     div.querySelector('.comment-btn').onclick = () => abrirComentarios(c);
+    const descBtn = div.querySelector('.desc-btn');
+    if (descBtn) descBtn.onclick = () => SP.sumarDescarga(c.id);
     cont.appendChild(div);
   });
 
   document.querySelectorAll('.num-repro').forEach(el => animarNumero(el, parseInt(el.dataset.n)));
+}
+
+function lanzarParticulaLike(e) {
+  if (!e) return;
+  const x = e.clientX || window.innerWidth / 2;
+  const y = e.clientY || window.innerHeight / 2;
+  const p = document.createElement('div');
+  p.className = 'like-particle';
+  p.textContent = '❤';
+  p.style.left = (x - 10) + 'px';
+  p.style.top = (y - 10) + 'px';
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1000);
 }
 
 // ===== COMENTARIOS =====
