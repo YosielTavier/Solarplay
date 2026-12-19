@@ -108,7 +108,7 @@ body.claro .navbar-top h1 {
   </div>
   <div class="navbar-links">
     <a href="index.html" class="activo">🏠 Inicio</a>
-    <a href="artista.html">🎤 Artistas</a>
+    <a href="artistas.html">🎤 Artistas</a>
     <a href="charts.html">🏆 Charts</a>
     <a href="canciones.html">🎵 Canciones</a>
     <a href="panel.html">⬆ Subir</a>
@@ -191,7 +191,7 @@ body.claro .navbar-top h1 {
   </h2>
   <div class="fila-carrusel" id="fila-compartidas"></div>
 
-  <h2 class="sec-title">
+  <h2 class="sec-title" id="sec-todas">
     <span>🎵 Todas las canciones</span>
     <a href="canciones.html" class="ver-mas">Ver más →</a>
   </h2>
@@ -256,6 +256,16 @@ async function init() {
     comentariosMap[c.cancion_id] = (comentariosMap[c.cancion_id] || 0) + 1;
   });
 
+  renderAll();
+
+  const cId = params.get('cancion');
+  if (cId) {
+    const c = todas.find(x => x.id === cId);
+    if (c) SP.play(c, todas);
+  }
+}
+
+function renderAll() {
   renderCarrusel();
   renderFila('fila-calientes', topN('reproducciones', 5));
   renderFila('fila-nuevas', topN('creado_en', 5));
@@ -263,7 +273,6 @@ async function init() {
   renderFila('fila-likeadas', topLikes(5));
   renderFila('fila-descargadas', topN('descargas', 5));
   renderFila('fila-compartidas', topN('compartidos', 5));
-
   renderLista(todas.slice(0, 6));
 }
 
@@ -438,16 +447,48 @@ async function toggleLike(cancionId, btn, evt) {
   toast(yaLike ? 'Like quitado' : '❤ Like dado');
 }
 
-document.getElementById('buscador').oninput = (e) => {
+// ===== BUSCADOR FUNCIONAL =====
+document.getElementById('buscador').addEventListener('input', (e) => {
   const q = e.target.value.toLowerCase().trim();
-  if (!q) return renderLista(todas.slice(0, 6));
-  renderLista(todas.filter(c =>
+  const secciones = document.querySelectorAll('.sec-title');
+  const filas = document.querySelectorAll('.fila-carrusel');
+  const carruselSec = document.querySelector('.carrusel-seccion');
+  const hero = document.getElementById('hero');
+  const banners = document.getElementById('banners');
+  const tituloTodas = document.getElementById('sec-todas');
+
+  if (!q) {
+    // Mostrar todo de nuevo
+    secciones.forEach(s => s.style.display = '');
+    filas.forEach(f => f.style.display = '');
+    carruselSec.style.display = '';
+    hero.style.display = '';
+    banners.style.display = '';
+    tituloTodas.querySelector('span').textContent = '🎵 Todas las canciones';
+    tituloTodas.querySelector('.ver-mas').style.display = '';
+    renderAll();
+    return;
+  }
+
+  // Ocultar todo excepto la sección final
+  secciones.forEach(s => s.style.display = 'none');
+  filas.forEach(f => f.style.display = 'none');
+  carruselSec.style.display = 'none';
+  hero.style.display = 'none';
+  banners.style.display = 'none';
+
+  tituloTodas.style.display = '';
+  tituloTodas.querySelector('span').textContent = `🔍 Resultados para "${q}"`;
+  tituloTodas.querySelector('.ver-mas').style.display = 'none';
+
+  const filtradas = todas.filter(c =>
     (c.titulo || '').toLowerCase().includes(q) ||
     (c.genero || '').toLowerCase().includes(q) ||
     (c.compositor || '').toLowerCase().includes(q) ||
     (c.perfiles?.nombre_artista || '').toLowerCase().includes(q)
-  ));
-};
+  );
+  renderLista(filtradas);
+});
 
 init();
 </script>
