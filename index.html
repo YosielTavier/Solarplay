@@ -3,30 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SonoraPlay - Tu música, tu público</title>
+<title>SonoraPlay - La comunidad de música electrónica</title>
 <link rel="icon" type="image/png" href="icono.png">
 <link rel="stylesheet" href="core.css">
 <style>
-.navbar-top { padding: 4px 0; }
-.navbar-top h1 {
-  font-size: 1.35rem; letter-spacing: .5px; font-weight: 800;
-  background: linear-gradient(90deg, #1db954, #0d6e33);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-body.claro .navbar-top h1 {
-  background: linear-gradient(90deg, #0f9d58, #0b7a43);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-}
-.navbar-links a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
-.navbar-links a.activo { box-shadow: 0 0 0 2px rgba(29,185,84,.35); }
-
-.buscador-wrap { padding: 12px 15px; background: var(--bg2); border-bottom: 1px solid rgba(128,128,128,.15); }
-.buscador-wrap input {
-  width: 100%; padding: 11px 16px; border-radius: 22px;
-  border: none; background: var(--input); color: var(--text); font-size: .92rem;
-}
-.buscador-wrap input:focus { outline: 2px solid var(--accent); }
-
 .sec-title {
   display: flex; align-items: center; gap: 8px; justify-content: space-between;
   color: var(--accent); font-size: 1.05rem; font-weight: 800;
@@ -80,132 +60,51 @@ body.claro .navbar-top h1 {
   font-size: .65rem; font-weight: bold;
 }
 .vacio-mini { color: var(--muted); font-size: .85rem; padding: 15px 0; }
-
-/* ===== CARRUSEL PRINCIPAL DINÁMICO ===== */
-.carrusel-principal {
-  position: relative;
-  width: 100%;
-  height: 220px;
-  border-radius: 18px;
-  overflow: hidden;
-  margin-bottom: 20px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.35);
-  background: var(--card);
-}
-.slide-carrusel {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: stretch;
-  opacity: 0;
-  transform: translateX(30px);
-  transition: opacity .5s ease, transform .5s ease;
-  pointer-events: none;
-}
-.slide-carrusel.activo {
-  opacity: 1;
-  transform: translateX(0);
-  pointer-events: auto;
-  z-index: 2;
-}
-.slide-cancion {
-  display: flex; width: 100%; cursor: pointer;
-}
-.slide-cancion .slide-img {
-  width: 45%; height: 100%;
-  object-fit: cover; flex-shrink: 0;
-}
-.slide-cancion .slide-body {
-  flex: 1; padding: 18px;
-  display: flex; flex-direction: column; justify-content: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff;
-}
-.slide-cancion .slide-etiqueta {
-  display: inline-block;
-  background: rgba(0,0,0,.35);
-  padding: 3px 10px; border-radius: 12px;
-  font-size: .7rem; font-weight: bold;
-  margin-bottom: 8px;
-  width: fit-content;
-}
-.slide-cancion .slide-titulo {
-  font-size: 1.15rem; font-weight: 900; line-height: 1.2;
-  margin-bottom: 4px;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.slide-cancion .slide-artista {
-  font-size: .85rem; opacity: .9;
-}
-.slide-cancion .slide-play {
-  margin-top: 10px;
-  background: #fff; color: #000;
-  border: none; padding: 8px 16px;
-  border-radius: 20px; font-weight: bold;
-  cursor: pointer; font-size: .82rem;
-  width: fit-content;
-}
-.slide-hero {
-  width: 100%;
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff; text-align: center;
-  padding: 18px 20px;
-}
-.slide-hero h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 800; }
-.slide-hero p { margin: 0 0 12px; font-size: .85rem; opacity: .92; }
-.slide-hero .btn-hero-slide {
-  background: #fff; color: #000;
-  padding: 9px 20px; border-radius: 22px;
-  font-weight: bold; text-decoration: none; font-size: .88rem;
-}
-.carrusel-indicadores {
-  position: absolute; bottom: 10px; left: 50%;
-  transform: translateX(-50%);
-  display: flex; gap: 6px;
-  z-index: 5;
-}
-.carrusel-indicadores span {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: rgba(255,255,255,.4);
-  transition: all .3s;
-}
-.carrusel-indicadores span.activo {
-  background: #fff;
-  width: 22px; border-radius: 4px;
-}
-
-@keyframes pulse-green {
-  0%,100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.3); opacity: .6; }
-}
-body { padding-bottom: 70px; }
 </style>
 </head>
 <body>
 
-<nav class="navbar">
-  <div class="navbar-top">
-    <img src="icono.png" alt="SonoraPlay">
-    <h1>SonoraPlay</h1>
-    <button id="btn-tema" class="btn-tema">☀️</button>
+<!-- NAVBAR APP -->
+<nav class="navbar-app">
+  <button id="btn-menu" class="nav-icon">☰</button>
+  <button id="btn-buscar" class="nav-icon">🔍</button>
+  <div class="nav-logo">
+    <img src="icono.png" alt="">
+    <span>SonoraPlay</span>
   </div>
-  <div class="navbar-links">
-    <a href="index.html" class="activo">🏠 Inicio</a>
-    <a href="artistas.html">🎤 Artistas</a>
-    <a href="charts.html">🏆 Charts</a>
-    <a href="canciones.html">🎵 Canciones</a>
-    <a href="panel.html">⬆ Subir</a>
-    <a href="registro.html" id="nav-cuenta">🔑 Entrar</a>
-  </div>
+  <a href="panel.html" id="nav-subir" class="nav-icon">☁️⬆️</a>
+  <a href="registro.html" id="nav-perfil" class="nav-icon">👤</a>
 </nav>
 
-<div class="buscador-wrap">
+<!-- MENÚ DESPLEGABLE -->
+<div id="menu-overlay" class="menu-overlay"></div>
+<div id="menu-desplegable" class="menu-desplegable">
+  <a href="index.html">🏠 Inicio</a>
+  <a href="charts.html">🏆 Charts</a>
+  <a href="canciones.html">🎵 Canciones</a>
+  <a href="artistas.html">🎤 Artistas</a>
+  <a href="playlists.html" id="menu-playlists" style="display:none;">🎧 Playlists</a>
+  <a href="eventos.html" id="menu-eventos" style="display:none;">📅 Eventos</a>
+  <a href="farandula.html" id="menu-farandula" style="display:none;">📰 Farándula</a>
+  <hr>
+  <a href="panel.html">⬆️ Subir música</a>
+  <a href="panel.html" id="menu-tienda">🛒 Tienda</a>
+  <a href="panel.html" id="menu-panel">👤 Mi panel</a>
+  <a href="admin.html" id="menu-admin" style="display:none;">⚙️ Admin</a>
+  <hr>
+  <button id="menu-tema">☀️ Modo claro</button>
+  <button id="menu-salir" style="display:none;">🚪 Cerrar sesión</button>
+</div>
+
+<!-- BUSCADOR DESPLEGABLE -->
+<div id="buscador-wrap" class="buscador-wrap" style="display:none;">
   <input id="buscador" type="search" placeholder="🔍 Buscar canción, artista o género...">
 </div>
 
+<!-- CARRUSEL DE SUBGÉNEROS -->
+<div id="carrusel-generos" class="carrusel-generos"></div>
+
+<!-- REPRODUCTOR FIJO ABAJO -->
 <div class="player-box">
   <div class="player-row">
     <img id="p-img" src="icono.png" alt="">
@@ -228,78 +127,52 @@ body { padding-bottom: 70px; }
   <audio id="audio-global"></audio>
 </div>
 
+<!-- BARRA USUARIOS ACTIVOS (debajo del reproductor) -->
+<div class="barra-usuarios-app">
+  <span class="punto"></span>
+  <strong>USUARIOS ACTIVOS:</strong>
+  <span id="num-usuarios">--</span>
+</div>
+
 <main>
-  <div id="banners"></div>
+  <!-- CARRUSEL DE BANNERS -->
+  <div class="carrusel-banners" id="carrusel-banners"></div>
 
-  <div class="carrusel-principal" id="carrusel-principal"></div>
-
+  <!-- THE BEST -->
   <h2 class="sec-title">
-    <span>🔥 Calientes · Top 5 más escuchadas</span>
+    <span>🏆 The Best</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-best"></div>
+
+  <!-- NEW -->
+  <h2 class="sec-title">
+    <span>🆕 New · Últimos lanzamientos</span>
+    <a href="canciones.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-new"></div>
+
+  <!-- PLAYLISTS (se oculta si no existe playlists.html) -->
+  <h2 class="sec-title" id="sec-playlists" style="display:none;">
+    <span>🎧 Playlists</span>
+    <a href="playlists.html" class="ver-mas">Ver más →</a>
+  </h2>
+  <div class="fila-carrusel" id="fila-playlists" style="display:none;"></div>
+
+  <!-- MÁS REPRODUCIDAS -->
+  <h2 class="sec-title">
+    <span>🔥 Más reproducidas</span>
     <a href="charts.html" class="ver-mas">Ver ranking →</a>
   </h2>
-  <div class="fila-carrusel" id="fila-calientes"></div>
+  <div class="fila-carrusel" id="fila-reproducidas"></div>
 
-  <h2 class="sec-title">
-    <span>🆕 Nuevas · Recién subidas</span>
-    <a href="canciones.html" class="ver-mas">Ver más →</a>
-  </h2>
-  <div class="fila-carrusel" id="fila-nuevas"></div>
-
-  <h2 class="sec-title">
-    <span>💬 Más comentadas</span>
-    <a href="canciones.html" class="ver-mas">Ver más →</a>
-  </h2>
-  <div class="fila-carrusel" id="fila-comentadas"></div>
-
-  <h2 class="sec-title">
-    <span>❤ Más likeadas</span>
-    <a href="canciones.html" class="ver-mas">Ver más →</a>
-  </h2>
-  <div class="fila-carrusel" id="fila-likeadas"></div>
-
-  <h2 class="sec-title">
-    <span>⬇ Más descargadas</span>
-    <a href="canciones.html" class="ver-mas">Ver más →</a>
-  </h2>
-  <div class="fila-carrusel" id="fila-descargadas"></div>
-
-  <h2 class="sec-title">
-    <span>📤 Más compartidas</span>
-    <a href="canciones.html" class="ver-mas">Ver más →</a>
-  </h2>
-  <div class="fila-carrusel" id="fila-compartidas"></div>
-
+  <!-- TODAS LAS CANCIONES -->
   <h2 class="sec-title" id="sec-todas">
     <span>🎵 Todas las canciones</span>
     <a href="canciones.html" class="ver-mas">Ver más →</a>
   </h2>
   <div id="lista-canciones"></div>
 </main>
-
-<div id="barra-usuarios" style="
-  position:fixed;bottom:0;left:0;right:0;
-  background:linear-gradient(90deg,#0a0a0a,#111,#0a0a0a);
-  border-top:1px solid rgba(29,185,84,.35);
-  padding:10px 15px;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  z-index:500;
-  box-shadow:0 -4px 20px rgba(0,0,0,.4);
-">
-  <span style="
-    width:10px;height:10px;border-radius:50%;
-    background:#1db954;
-    box-shadow:0 0 10px #1db954;
-    animation:pulse-green 1.5s ease-in-out infinite;
-  "></span>
-  <strong style="
-    color:#1db954;font-size:.9rem;letter-spacing:1.5px;
-    font-weight:800;text-transform:uppercase;
-  ">USUARIOS ACTIVOS:</strong>
-  <span id="num-usuarios" style="
-    color:#fff;font-size:1.05rem;font-weight:900;
-    font-variant-numeric:tabular-nums;
-  ">--</span>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -308,14 +181,56 @@ body { padding-bottom: 70px; }
 let todas = [], likesMap = {}, comentariosMap = {}, dispositivo = getDeviceId();
 
 const GENERO_COLOR = {
-  'Reggaetón': 'genero-reggaeton', 'Reparto': 'genero-reparto',
-  'Viking': 'genero-viking', 'Electrónica': 'genero-electrónica',
-  'Pop': 'genero-pop', 'Rock': 'genero-rock', 'Urbano': 'genero-urbano',
-  'Trap': 'genero-trap', 'Bachata': 'genero-bachata', 'Salsa': 'genero-salsa',
-  'Dembow': 'genero-dembow', 'R&B': 'genero-r&b', 'Hip-Hop': 'genero-hip-hop',
-  'Merengue': 'genero-merengue', 'Cumbia': 'genero-cumbia'
+  'Techno': 'genero-techno', 'House': 'genero-house',
+  'Deep House': 'genero-deep-house', 'Tech House': 'genero-tech-house',
+  'Melodic House': 'genero-deep-house', 'Afro House': 'genero-afro-house',
+  'Bass House': 'genero-bass-house', 'Tropical House': 'genero-tropical-house',
+  'Big Room': 'genero-big-room', 'Future House': 'genero-future-house',
+  'Trance': 'genero-trance', 'Psytrance': 'genero-psytrance',
+  'Dubstep': 'genero-dubstep', 'Drum & Bass': 'genero-dnb',
+  'EDM': 'genero-edm', 'Electro': 'genero-electro',
+  'Hardstyle': 'genero-hardstyle', 'Progressive': 'genero-progressive',
+  'Breakbeat': 'genero-breakbeat', 'Garage': 'genero-garage',
+  'Ambient': 'genero-ambient', 'Minimal': 'genero-minimal',
+  'Future Bass': 'genero-future-bass', 'Synthwave': 'genero-synthwave',
+  'Lo-Fi': 'genero-lofi', 'Chillout': 'genero-chillout',
+  'Downtempo': 'genero-downtempo', 'Industrial': 'genero-industrial'
 };
 function claseGenero(g) { return GENERO_COLOR[g] || 'genero'; }
+
+// ===== MENÚ =====
+const btnMenu = document.getElementById('btn-menu');
+const menuDesp = document.getElementById('menu-desplegable');
+const menuOverlay = document.getElementById('menu-overlay');
+btnMenu.onclick = () => {
+  menuDesp.classList.toggle('abierto');
+  menuOverlay.classList.toggle('abierto');
+};
+menuOverlay.onclick = () => {
+  menuDesp.classList.remove('abierto');
+  menuOverlay.classList.remove('abierto');
+};
+
+// ===== BUSCADOR =====
+const btnBuscar = document.getElementById('btn-buscar');
+const buscadorWrap = document.getElementById('buscador-wrap');
+btnBuscar.onclick = () => {
+  const visible = buscadorWrap.style.display !== 'none';
+  buscadorWrap.style.display = visible ? 'none' : 'block';
+  if (!visible) document.getElementById('buscador').focus();
+};
+
+// ===== TEMA (desde menú) =====
+const menuTema = document.getElementById('menu-tema');
+if (menuTema) {
+  menuTema.onclick = () => {
+    document.body.classList.toggle('claro');
+    const esClaro = document.body.classList.contains('claro');
+    localStorage.setItem('sp_tema', esClaro ? 'claro' : 'oscuro');
+    menuTema.textContent = esClaro ? '🌙 Modo oscuro' : '☀️ Modo claro';
+    toast(esClaro ? 'Modo claro activado' : 'Modo oscuro activado');
+  };
+}
 
 async function init() {
   initTema();
@@ -326,15 +241,26 @@ async function init() {
 
   const { data: { session } } = await window.supabaseClient.auth.getSession();
   if (session) {
-    const nav = document.getElementById('nav-cuenta');
-    if (nav) { nav.textContent = '👤 Mi panel'; nav.href = 'panel.html'; }
+    const navPerfil = document.getElementById('nav-perfil');
+    if (navPerfil) { navPerfil.href = 'panel.html'; navPerfil.textContent = '👤'; }
+    const menuPanel = document.getElementById('menu-panel');
+    if (menuPanel) menuPanel.style.display = 'flex';
+    const menuSalir = document.getElementById('menu-salir');
+    if (menuSalir) menuSalir.style.display = 'flex';
+    const menuAdmin = document.getElementById('menu-admin');
+    const { data: perfil } = await window.supabaseClient
+      .from('perfiles').select('rol').eq('id', session.user.id).single();
+    if (perfil?.rol === 'admin' && menuAdmin) menuAdmin.style.display = 'flex';
   }
 
+  // Cargar banners
   try {
-    const { data: banners } = await window.supabaseClient.from('banners').select('*').eq('activo', true);
+    const { data: banners } = await window.supabaseClient
+      .from('banners').select('*').eq('activo', true);
     renderBanners(banners || []);
-  } catch (e) {}
+  } catch (e) { renderBanners([]); }
 
+  // Cargar canciones
   const { data, error } = await window.supabaseClient
     .from('canciones')
     .select('*, perfiles(nombre_artista, verificado, insignia)')
@@ -344,6 +270,7 @@ async function init() {
   if (error) { console.error(error); return; }
   todas = data || [];
 
+  // Likes
   const { data: likes } = await window.supabaseClient.from('likes').select('*');
   likesMap = {};
   (likes || []).forEach(l => {
@@ -351,12 +278,14 @@ async function init() {
     likesMap[l.cancion_id].push(l.usuario_id || l.device_id);
   });
 
+  // Comentarios
   const { data: comentarios } = await window.supabaseClient.from('comentarios').select('cancion_id');
   comentariosMap = {};
   (comentarios || []).forEach(c => {
     comentariosMap[c.cancion_id] = (comentariosMap[c.cancion_id] || 0) + 1;
   });
 
+  renderGeneros();
   renderAll();
 
   const cId = params.get('cancion');
@@ -366,14 +295,30 @@ async function init() {
   }
 }
 
+function renderGeneros() {
+  const cont = document.getElementById('carrusel-generos');
+  if (!cont) return;
+  const generosConCanciones = new Set(todas.map(c => c.genero).filter(Boolean));
+  const lista = GENEROS.filter(g => generosConCanciones.has(g));
+  cont.innerHTML = '';
+  if (!lista.length) {
+    cont.innerHTML = '<span class="vacio-mini">Aún no hay subgéneros con canciones.</span>';
+    return;
+  }
+  lista.forEach(g => {
+    const a = document.createElement('a');
+    a.href = `canciones.html?genero=${encodeURIComponent(g)}`;
+    a.className = 'chip-genero';
+    a.textContent = g;
+    cont.appendChild(a);
+  });
+}
+
 function renderAll() {
-  renderCarruselPrincipal();
-  renderFila('fila-calientes', topN('reproducciones', 5));
-  renderFila('fila-nuevas', topN('creado_en', 5));
-  renderFila('fila-comentadas', topComentadas(5));
-  renderFila('fila-likeadas', topLikes(5));
-  renderFila('fila-descargadas', topN('descargas', 5));
-  renderFila('fila-compartidas', topN('compartidos', 5));
+  renderBannersCarrusel();
+  renderFila('fila-best', topBest(todas, likesMap, comentariosMap, 5));
+  renderFila('fila-new', topN('creado_en', 5));
+  renderFila('fila-reproducidas', topN('reproducciones', 5));
   renderLista(todas.slice(0, 6));
 }
 
@@ -383,136 +328,77 @@ function topN(campo, n) {
   }
   return [...todas].sort((a, b) => (b[campo] || 0) - (a[campo] || 0)).slice(0, n);
 }
-function topLikes(n) {
-  return [...todas].sort((a, b) => (likesMap[b.id]?.length || 0) - (likesMap[a.id]?.length || 0)).slice(0, n);
-}
-function topComentadas(n) {
-  return [...todas].sort((a, b) => (comentariosMap[b.id] || 0) - (comentariosMap[a.id] || 0)).slice(0, n);
-}
 
-// ===== CARRUSEL PRINCIPAL DINÁMICO =====
-let carruselSlides = [], carruselIdx = 0, carruselTimer = null;
+// ===== CARRUSEL DE BANNERS =====
+let bannerSlides = [], bannerIdx = 0, bannerTimer = null;
 
-function renderCarruselPrincipal() {
-  const cont = document.getElementById('carrusel-principal');
-  if (!cont) return;
-  cont.innerHTML = '';
-  carruselSlides = [];
-  carruselIdx = 0;
-
-  // 1. Hero verde
-  carruselSlides.push({
+function renderBanners(banners) {
+  bannerSlides = [];
+  // Hero verde siempre primero
+  bannerSlides.push({
     tipo: 'hero',
     html: `
-      <div class="slide-carrusel slide-hero">
-        <h2>🎵 Tu música, tu público</h2>
-        <p>Escucha lo nuevo, descubre artistas y sube tus canciones gratis.</p>
-        <a href="panel.html" class="btn-hero-slide">${localStorage.getItem('sp_user_id') ? 'Ir a mi panel 👤' : 'Subir mi música 🎤'}</a>
+      <div class="banner-slide-app slide-hero-app">
+        <h2>🎧 La comunidad de música electrónica</h2>
+        <p>Sube tus tracks, compite en los charts por subgénero y conecta con otros productores.</p>
+        <a href="panel.html">${localStorage.getItem('sp_user_id') ? 'Ir a mi panel 👤' : 'Subir mi música 🎤'}</a>
       </div>
     `
   });
-
-  // 2. Populares
-  topN('reproducciones', 3).forEach(c => {
-    carruselSlides.push({
-      tipo: 'cancion', cancion: c,
-      html: slideCancionHTML(c, '🔥 POPULAR')
+  banners.forEach(b => {
+    bannerSlides.push({
+      tipo: 'banner',
+      html: `
+        <a class="banner-slide-app" href="${b.enlace || '#'}" ${b.enlace ? 'target="_blank"' : ''}>
+          <img src="${b.imagen_url}" alt="">
+          ${b.titulo ? `<span class="banner-titulo">${escapeHtml(b.titulo)}</span>` : ''}
+        </a>
+      `
     });
   });
+  renderBannersCarrusel();
+}
 
-  // 3. Destacadas
-  todas.filter(c => c.destacada_carrusel).forEach(c => {
-    carruselSlides.push({
-      tipo: 'cancion', cancion: c,
-      html: slideCancionHTML(c, '⭐ DESTACADA')
-    });
-  });
-
-  // 4. Nuevas
-  topN('creado_en', 2).forEach(c => {
-    carruselSlides.push({
-      tipo: 'cancion', cancion: c,
-      html: slideCancionHTML(c, '🆕 NUEVA')
-    });
-  });
-
-  // Render
-  carruselSlides.forEach((s, i) => {
+function renderBannersCarrusel() {
+  const cont = document.getElementById('carrusel-banners');
+  if (!cont) return;
+  cont.innerHTML = '';
+  if (!bannerSlides.length) return;
+  bannerSlides.forEach((s, i) => {
     const wrap = document.createElement('div');
     wrap.innerHTML = s.html.trim();
     const el = wrap.firstChild;
     if (i === 0) el.classList.add('activo');
     cont.appendChild(el);
-
-    if (s.tipo === 'cancion') {
-      el.querySelector('.slide-play').onclick = (e) => {
-        e.stopPropagation();
-        SP.play(s.cancion, todas);
-      };
-      el.onclick = () => SP.play(s.cancion, todas);
-    }
   });
-
-  // Indicadores
   const ind = document.createElement('div');
-  ind.className = 'carrusel-indicadores';
-  carruselSlides.forEach((_, i) => {
+  ind.className = 'indicadores';
+  bannerSlides.forEach((_, i) => {
     const d = document.createElement('span');
     if (i === 0) d.classList.add('activo');
     ind.appendChild(d);
   });
   cont.appendChild(ind);
-
-  iniciarCarruselAuto();
+  iniciarBannerAuto();
 }
 
-function slideCancionHTML(c, etiqueta) {
-  return `
-    <div class="slide-carrusel slide-cancion" data-id="${c.id}">
-      <img class="slide-img" src="${c.portada_url || 'icono.png'}" alt="">
-      <div class="slide-body">
-        <div class="slide-etiqueta">${etiqueta}</div>
-        <div class="slide-titulo">${escapeHtml(c.titulo)}</div>
-        <div class="slide-artista">${escapeHtml(c.perfiles?.nombre_artista || 'Artista')}</div>
-        <button class="slide-play">▶ Escuchar</button>
-      </div>
-    </div>
-  `;
-}
-
-function iniciarCarruselAuto() {
-  if (carruselTimer) clearInterval(carruselTimer);
-  if (carruselSlides.length <= 1) return;
-  carruselTimer = setInterval(() => {
-    carruselIdx = (carruselIdx + 1) % carruselSlides.length;
-    actualizarSlideCarrusel();
-  }, 3000);
-}
-
-function actualizarSlideCarrusel() {
-  const cont = document.getElementById('carrusel-principal');
-  if (!cont) return;
-  const slides = cont.querySelectorAll('.slide-carrusel');
-  slides.forEach((s, i) => s.classList.toggle('activo', i === carruselIdx));
-  const dots = cont.querySelectorAll('.carrusel-indicadores span');
-  dots.forEach((d, i) => d.classList.toggle('activo', i === carruselIdx));
-}
-
-function renderBanners(banners) {
-  const cont = document.getElementById('banners');
-  cont.innerHTML = '';
-  banners.forEach(b => {
-    const a = document.createElement('a');
-    a.href = b.enlace || '#';
-    if (b.enlace) a.target = '_blank';
-    a.className = 'banner-slide';
-    a.innerHTML = `<img src="${b.imagen_url}" alt="">${b.titulo ? `<span>${escapeHtml(b.titulo)}</span>` : ''}`;
-    cont.appendChild(a);
-  });
+function iniciarBannerAuto() {
+  if (bannerTimer) clearInterval(bannerTimer);
+  if (bannerSlides.length <= 1) return;
+  bannerTimer = setInterval(() => {
+    bannerIdx = (bannerIdx + 1) % bannerSlides.length;
+    const cont = document.getElementById('carrusel-banners');
+    if (!cont) return;
+    const slides = cont.querySelectorAll('.banner-slide-app');
+    slides.forEach((s, i) => s.classList.toggle('activo', i === bannerIdx));
+    const dots = cont.querySelectorAll('.indicadores span');
+    dots.forEach((d, i) => d.classList.toggle('activo', i === bannerIdx));
+  }, 3500);
 }
 
 function renderFila(idCont, lista) {
   const cont = document.getElementById(idCont);
+  if (!cont) return;
   cont.innerHTML = '';
   if (!lista.length) {
     cont.innerHTML = '<p class="vacio-mini">Aún no hay canciones aquí.</p>';
@@ -623,14 +509,12 @@ document.getElementById('buscador').addEventListener('input', (e) => {
   const q = e.target.value.toLowerCase().trim();
   const secciones = document.querySelectorAll('.sec-title');
   const filas = document.querySelectorAll('.fila-carrusel');
-  const carruselPr = document.getElementById('carrusel-principal');
-  const banners = document.getElementById('banners');
+  const banners = document.getElementById('carrusel-banners');
   const tituloTodas = document.getElementById('sec-todas');
 
   if (!q) {
     secciones.forEach(s => s.style.display = '');
     filas.forEach(f => f.style.display = '');
-    carruselPr.style.display = '';
     banners.style.display = '';
     tituloTodas.querySelector('span').textContent = '🎵 Todas las canciones';
     tituloTodas.querySelector('.ver-mas').style.display = '';
@@ -640,7 +524,6 @@ document.getElementById('buscador').addEventListener('input', (e) => {
 
   secciones.forEach(s => s.style.display = 'none');
   filas.forEach(f => f.style.display = 'none');
-  carruselPr.style.display = 'none';
   banners.style.display = 'none';
 
   tituloTodas.style.display = '';
@@ -666,15 +549,13 @@ document.getElementById('buscador').addEventListener('input', (e) => {
     const h = ahora.getHours();
     const m = ahora.getMinutes();
     const hDecimal = h + m / 60;
-
     const puntos = [
-      { h: 0,  v: 0.10 }, { h: 4,  v: 0.05 },
-      { h: 6,  v: 0.15 }, { h: 9,  v: 0.30 },
+      { h: 0, v: 0.10 }, { h: 4, v: 0.05 },
+      { h: 6, v: 0.15 }, { h: 9, v: 0.30 },
       { h: 12, v: 0.45 }, { h: 15, v: 0.65 },
       { h: 18, v: 0.85 }, { h: 21, v: 1.00 },
       { h: 23, v: 0.60 }, { h: 24, v: 0.20 }
     ];
-
     let v = 0.5;
     for (let i = 0; i < puntos.length - 1; i++) {
       const a = puntos[i], b = puntos[i+1];
@@ -690,13 +571,10 @@ document.getElementById('buscador').addEventListener('input', (e) => {
   let actual = parseInt(localStorage.getItem('sp_usuarios_activos') || '0');
   const lastUpdate = parseInt(localStorage.getItem('sp_usuarios_last_update') || '0');
   const target = objetivoActual();
-
   if (!actual || Date.now() - lastUpdate > 120000) {
     actual = target + Math.round((Math.random() - 0.5) * 400);
   }
-
   function clamp(n) { return Math.max(2000, Math.min(20000, Math.round(n))); }
-
   function pintar(n) {
     const num = clamp(n);
     const elActual = parseInt(el.textContent.replace(/\D/g, '')) || 0;
@@ -715,9 +593,7 @@ document.getElementById('buscador').addEventListener('input', (e) => {
     localStorage.setItem('sp_usuarios_activos', String(num));
     localStorage.setItem('sp_usuarios_last_update', String(Date.now()));
   }
-
   pintar(actual);
-
   setInterval(() => {
     const t = objetivoActual();
     const dif = t - actual;
