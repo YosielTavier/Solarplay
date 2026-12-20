@@ -85,6 +85,18 @@ function initTema() {
   }
 }
 
+// ========== TOP BEST (promedio para el index) ==========
+function topBest(todas, likesMap, comentariosMap, n = 5) {
+  return [...todas].map(c => {
+    const likes = likesMap[c.id]?.length || 0;
+    const comentarios = comentariosMap[c.id] || 0;
+    const reproducciones = c.reproducciones || 0;
+    const descargas = c.descargas || 0;
+    const score = (likes * 3 + comentarios * 2 + reproducciones * 0.1 + descargas * 2);
+    return { ...c, _score: score };
+  }).sort((a, b) => b._score - a._score).slice(0, n);
+}
+
 // ========== REPRODUCTOR GLOBAL PERSISTENTE ==========
 const SP = {
   audio: null,
