@@ -72,7 +72,7 @@
     <img src="icono.png" alt="">
     <span>SonoraPlay</span>
   </a>
-  <a href="panel.html" id="nav-subir" class="nav-icon">☁️⬆️</a>
+  <a href="panel.html?tab=subir" id="nav-subir" class="nav-icon" title="Subir música">📤</a>
   <a href="registro.html" id="nav-perfil" class="nav-icon">👤</a>
 </nav>
 
@@ -87,7 +87,7 @@
   <a href="eventos.html" id="menu-eventos" style="display:none;">📅 Eventos</a>
   <a href="farandula.html" id="menu-farandula" style="display:none;">📰 Farándula</a>
   <hr>
-  <a href="panel.html">⬆️ Subir música</a>
+  <a href="panel.html?tab=subir">📤 Subir música</a>
   <a href="panel.html" id="menu-tienda">🛒 Tienda</a>
   <a href="panel.html" id="menu-panel">👤 Mi panel</a>
   <a href="admin.html" id="menu-admin" style="display:none;">⚙️ Admin</a>
@@ -341,7 +341,7 @@ function renderBanners(banners) {
       <div class="banner-slide-app slide-hero-app">
         <h2>🎧 La comunidad de música electrónica</h2>
         <p>Sube tus tracks, compite en los charts por subgénero y conecta con otros productores.</p>
-        <a href="panel.html">${localStorage.getItem('sp_user_id') ? 'Ir a mi panel 👤' : 'Subir mi música 🎤'}</a>
+        <a href="panel.html?tab=subir">${localStorage.getItem('sp_user_id') ? 'Ir a mi panel 👤' : 'Subir mi música 🎤'}</a>
       </div>
     `
   });
